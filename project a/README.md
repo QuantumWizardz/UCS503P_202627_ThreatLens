@@ -56,29 +56,48 @@ ThreatLens is an intelligent, multi-engine security scanning platform designed f
 
 ---
 
-## 🛠️ Installation & Setup
+## 🛠️ Installation
 
-### 1. Python Environment
 ```bash
-cd "project a"
-python -m venv .venv
-source .venv/bin/activate       # macOS / Linux
-# or: .venv\Scripts\activate   # Windows
-
-pip install -r requirements.txt
+pip install threatlens-scanner      # or: pipx install threatlens-scanner
+threatlens install-tools            # downloads Gitleaks + OSV-Scanner (SHA-256 verified)
+threatlens doctor                   # check that all 3 scanners are found
 ```
 
-### 2. External Scanner Binaries
-- **Gitleaks**: `brew install gitleaks` (macOS) or download from [GitHub Releases](https://github.com/gitleaks/gitleaks/releases).
-- **OSV-Scanner**: `brew install osv-scanner` (macOS) or download from [GitHub Releases](https://github.com/google/osv-scanner/releases).
-- **Semgrep**: Included in `requirements.txt` (`pip install semgrep`).
+Requires Python 3.10+. Semgrep is installed by pip as a dependency.
+`install-tools` puts Gitleaks and OSV-Scanner in `~/.threatlens/bin`. If you
+already have them on your `PATH` (e.g. `brew install gitleaks osv-scanner`),
+ThreatLens uses those and `install-tools` skips them.
 
-### 3. Environment Configuration
-Create a `.env` file in `project a/`:
+> The PyPI name is `threatlens-scanner` (`threatlens` was already taken by an
+> unrelated project). The command you run is still `threatlens`.
+
+### Configuration (optional)
+
+Only needed for GitHub scans and the webhook server. Set environment variables,
+or put them in a `.env` file in the folder you run from, or in `~/.threatlens/.env`:
+
 ```env
 GITHUB_TOKEN=github_pat_xxxxxxxxxxxxxxxxxxxx
 GITHUB_WEBHOOK_SECRET=your_webhook_secret_here
 ```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `THREATLENS_HOME` | `~/.threatlens` | Where tools, reports and clones live |
+| `THREATLENS_REPORTS_DIR` | `~/.threatlens/reports` | HTML reports |
+| `THREATLENS_CLONE_DIR` | `~/.threatlens/tmp_repos` | Temporary GitHub clones (always deleted after a scan) |
+
+### Development setup (this repository)
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"            # run in the repository root
+pytest
+```
+
+The code lives in `project a/src/threatlens/`.
 
 ---
 
@@ -86,24 +105,28 @@ GITHUB_WEBHOOK_SECRET=your_webhook_secret_here
 
 ### Local Folder Scan
 ```bash
-# Scan a folder and open interactive HTML report
-python threatlens.py ./path-to-code
+# Scan a folder and open the HTML report
+threatlens ./path-to-code
 
-# Produce machine-readable JSON output (VS Code extension / CI contract)
-python threatlens.py ./path-to-code --json --no-open
+# Machine-readable JSON (VS Code extension / CI contract)
+threatlens ./path-to-code --json --no-open
 ```
 
 ### Remote GitHub Repository Scan
 ```bash
-# Interactive branch picker
-python threatlens.py --github owner/repo
-
-# Scan specific branch directly
-python threatlens.py --github owner/repo --branch main
-
-# List branches of a repository
-python threatlens.py branches owner/repo
+threatlens --github owner/repo                 # interactive branch picker
+threatlens --github owner/repo --branch main   # specific branch
+threatlens branches owner/repo                 # list branches
 ```
+
+### Other commands
+```bash
+threatlens install-tools [--force]   # (re)download Gitleaks + OSV-Scanner
+threatlens doctor [--json]           # which scanners are found, and their versions
+threatlens --version
+```
+
+`python -m threatlens ...` works the same as `threatlens ...`.
 
 ### Exit Codes
 - `0`: Every scanner ran and nothing CRITICAL or HIGH was found.
@@ -119,19 +142,20 @@ gate fails in that case.
 ## 🤖 GitHub Actions CI/CD & PR Commenting
 
 The repository includes a ready-to-run GitHub Actions workflow located at:
-[`.github/workflows/threatlens.yml`](../.github/workflows/threatlens.yml)
+[`.github/workflows/threatlens.yml`](https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens/blob/master/.github/workflows/threatlens.yml)
 
 ### Workflow Highlights
-- Provisions all 3 scanners on Ubuntu runners.
-- Executes `threatlens.py` against the whole repository (skipping the deliberately vulnerable `test-repo/` fixture).
-- Runs `github_integration.pr_commenter` to update the PR comment with an interactive security breakdown.
+- Installs ThreatLens with `pip install .` and the scanners with `threatlens install-tools`.
+- Executes `threatlens` against the whole repository (skipping the deliberately vulnerable `test-repo/` fixture).
+- Runs `threatlens.github_integration.pr_commenter` to update the PR comment with an interactive security breakdown.
 - Fails the job if findings match or exceed the configured `--fail-on` threshold (default: `HIGH`).
-- Publishes HTML and JSON scan artifacts for download.
+- Publishes the JSON scan result as a downloadable artifact.
 
 ### Webhook Server
 For standalone server deployments receiving GitHub webhook notifications:
 ```bash
-python -m github_integration.webhook_server
+pip install "threatlens-scanner[webhook]"     # adds Flask
+python -m threatlens.github_integration.webhook_server
 ```
 Endpoints:
 - `GET /health`: Health check status.
@@ -150,10 +174,10 @@ Notes:
 
 Run all unit and integration tests:
 ```bash
-pytest tests/ -v
+pytest -v        # from the repository root
 ```
 
-The test suite (36 tests) validates:
+The test suite (52 tests) validates:
 - Cross-scanner secret consolidation.
 - Multi-rule Semgrep same-line consolidation.
 - Fingerprint stability and JSON schema contract adherence.
@@ -161,3 +185,4 @@ The test suite (36 tests) validates:
 - Webhook signature policy, fork-PR handling and background scanning.
 - Stale-clone cleanup, Gitleaks exit-code handling and OSV per-file findings.
 - Webhook signature verification and pull request event workflows.
+- Packaging: scanner lookup order, pinned-checksum downloads, `install-tools` / `doctor`.
