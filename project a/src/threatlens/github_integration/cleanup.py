@@ -22,8 +22,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from github_integration.cloner import ClonedRepo, clone_repo, get_clone_dir
-from github_integration.repos import RepoInfo
+from threatlens.github_integration.cloner import ClonedRepo, clone_repo, get_clone_dir
+from threatlens.github_integration.repos import RepoInfo
 
 logger = logging.getLogger(__name__)
 

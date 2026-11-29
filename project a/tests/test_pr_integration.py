@@ -8,13 +8,13 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
-from github_integration.pr_commenter import (
+from threatlens.github_integration.pr_commenter import (
     COMMENT_MARKER,
     evaluate_quality_gate,
     format_pr_comment,
     post_or_update_pr_comment,
 )
-from github_integration.webhook_server import app, verify_signature
+from threatlens.github_integration.webhook_server import app, verify_signature
 
 
 @pytest.fixture
@@ -151,7 +151,7 @@ def _signed_post(client, event, payload, secret="test-secret"):
 @pytest.fixture
 def webhook_env(monkeypatch):
     """Secret set, and background work runs inline so tests can assert on it."""
-    import github_integration.webhook_server as ws
+    import threatlens.github_integration.webhook_server as ws
     monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", "test-secret")
     monkeypatch.delenv("THREATLENS_ALLOW_UNSIGNED", raising=False)
     monkeypatch.setattr(ws, "start_background", lambda func, *args: func(*args))
@@ -159,9 +159,9 @@ def webhook_env(monkeypatch):
 
 
 def _fake_scan_result(full_name="org/test-repo", branch="feature-branch"):
-    from engine.security_engine import ScanReport
-    from github_integration.pipeline import GitHubScanResult
-    from github_integration.repos import RepoInfo
+    from threatlens.engine.security_engine import ScanReport
+    from threatlens.github_integration.pipeline import GitHubScanResult
+    from threatlens.github_integration.repos import RepoInfo
     return GitHubScanResult(
         repo=RepoInfo(full_name=full_name, private=False, default_branch="main", size_kb=100,
                       language="Python", clone_url=f"https://github.com/{full_name}.git"),
@@ -215,8 +215,8 @@ def test_webhook_allows_unsigned_with_dev_flag(monkeypatch):
     assert resp.status_code == 200
 
 
-@patch("github_integration.webhook_server.post_or_update_pr_comment")
-@patch("github_integration.webhook_server.scan_github_repo")
+@patch("threatlens.github_integration.webhook_server.post_or_update_pr_comment")
+@patch("threatlens.github_integration.webhook_server.scan_github_repo")
 def test_webhook_pull_request_flow(mock_scan, mock_comment, webhook_env):
     mock_scan.return_value = _fake_scan_result()
     payload = {
@@ -239,8 +239,8 @@ def test_webhook_pull_request_flow(mock_scan, mock_comment, webhook_env):
     assert mock_comment.call_args[0][:2] == ("org/test-repo", 42)
 
 
-@patch("github_integration.webhook_server.post_or_update_pr_comment")
-@patch("github_integration.webhook_server.scan_github_repo")
+@patch("threatlens.github_integration.webhook_server.post_or_update_pr_comment")
+@patch("threatlens.github_integration.webhook_server.scan_github_repo")
 def test_webhook_fork_pr_scans_fork_and_comments_on_base(mock_scan, mock_comment, webhook_env):
     mock_scan.return_value = _fake_scan_result("contributor/test-repo", "main")
     payload = {
@@ -260,8 +260,8 @@ def test_webhook_fork_pr_scans_fork_and_comments_on_base(mock_scan, mock_comment
     assert mock_comment.call_args[0][:2] == ("org/test-repo", 7)
 
 
-@patch("github_integration.webhook_server.post_or_update_pr_comment")
-@patch("github_integration.webhook_server.scan_github_repo")
+@patch("threatlens.github_integration.webhook_server.post_or_update_pr_comment")
+@patch("threatlens.github_integration.webhook_server.scan_github_repo")
 def test_webhook_scan_error_still_comments(mock_scan, mock_comment, webhook_env):
     mock_scan.side_effect = RuntimeError("clone failed")
     payload = {
@@ -310,7 +310,7 @@ def test_pr_comment_escapes_pipes_in_cells():
 
 
 def test_pr_comment_caps_rows_and_size():
-    from github_integration.pr_commenter import MAX_COMMENT_CHARS, MAX_FINDING_ROWS
+    from threatlens.github_integration.pr_commenter import MAX_COMMENT_CHARS, MAX_FINDING_ROWS
     findings = [_finding(i, message="x" * 200) for i in range(3000)]
     body = format_pr_comment(_ok_report(findings))
     assert len(body) <= MAX_COMMENT_CHARS
@@ -328,7 +328,7 @@ def test_quality_gate_fails_closed():
     assert evaluate_quality_gate(_ok_report([])) is True
 
 
-@patch("github_integration.pr_commenter.Github")
+@patch("threatlens.github_integration.pr_commenter.Github")
 def test_post_comment_uses_explicit_token(mock_github_cls):
     mock_pull = MagicMock()
     mock_pull.get_issue_comments.return_value = []

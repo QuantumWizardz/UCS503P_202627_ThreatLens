@@ -19,8 +19,8 @@ import html
 import webbrowser
 from pathlib import Path
 
-from engine.finding import Finding, Severity
-from engine.security_engine import ScanReport
+from threatlens.engine.finding import Finding, Severity
+from threatlens.engine.security_engine import ScanReport
 
 SEVERITY_ORDER = [Severity.CRITICAL, Severity.HIGH, Severity.MEDIUM, Severity.LOW, Severity.INFO]
 

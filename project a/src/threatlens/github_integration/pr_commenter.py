@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from github import Auth, Github
-from github_integration.client import get_github_client
+from threatlens.github_integration.client import get_github_client
 
 def _md_cell(text: Any) -> str:
     """Make text safe inside a Markdown table cell / one-line quote."""

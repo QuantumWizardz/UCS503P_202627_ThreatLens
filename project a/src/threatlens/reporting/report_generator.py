@@ -8,8 +8,8 @@
 # users (and eventually GitHub PR comments) will see.
 
 import datetime
-from engine.security_engine import ScanReport
-from engine.finding import Severity
+from threatlens.engine.security_engine import ScanReport
+from threatlens.engine.finding import Severity
 
 class ReportGenerator:
     """Generates human-readable security reports from scan results."""

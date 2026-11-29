@@ -31,5 +31,7 @@ Thumbs.db
 tmp_repos/
 reports/
 gitleaks.exe
-threatlens/
+# A teammate keeps their virtualenv in "project a/threatlens/". Anchored with a
+# leading / so it does NOT also ignore the real package in src/threatlens/.
+/threatlens/
 # test-repo/ is committed on purpose: it's the deliberately vulnerable demo fixture.

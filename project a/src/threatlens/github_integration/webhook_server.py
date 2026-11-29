@@ -28,9 +28,9 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 from flask import Flask, Response, jsonify, request
 
-from github_integration.pipeline import scan_github_repo
-from github_integration.pr_commenter import format_pr_comment, post_or_update_pr_comment
-from reporting.json_report import build_json, error_json
+from threatlens.github_integration.pipeline import scan_github_repo
+from threatlens.github_integration.pr_commenter import format_pr_comment, post_or_update_pr_comment
+from threatlens.reporting.json_report import build_json, error_json
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("threatlens.webhook")

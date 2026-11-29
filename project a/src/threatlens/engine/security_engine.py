@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-from engine.finding import Finding, Severity
+from threatlens.engine.finding import Finding, Severity
 
 logger = logging.getLogger(__name__)
 
@@ -76,8 +76,8 @@ class SecurityEngine:
     """Orchestrates all ThreatLens security scanners.
 
     Usage:
-        from engine.security_engine import SecurityEngine
-        from scanners.gitleaks_scanner import GitleaksScanner
+        from threatlens.engine.security_engine import SecurityEngine
+        from threatlens.scanners.gitleaks_scanner import GitleaksScanner
 
         engine = SecurityEngine(repo_path="./my-repo")
         engine.add_scanner("Gitleaks", GitleaksScanner())

@@ -26,7 +26,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from engine.finding import Finding, Severity
+from threatlens import paths
+from threatlens.engine.finding import Finding, Severity
 
 logger = logging.getLogger(__name__)
 
@@ -100,41 +101,20 @@ class OsvScanner:
         findings = scanner.scan("/path/to/repository")
     """
 
-    # OSV-Scanner may be in PATH or in the project directory as a .exe
-    DEFAULT_COMMANDS = ["osv-scanner", "osv-scanner.exe"] if os.name == "nt" else ["osv-scanner"]
-
     def __init__(self, osv_cmd: str = None):
         """
         Args:
             osv_cmd: Path or command name for the OSV-Scanner binary.
-                     If None, auto-detects from PATH and project directory.
+                     If None, auto-detects (see _find_binary).
         """
         self.osv_cmd = osv_cmd or self._find_binary()
 
     def _find_binary(self) -> str:
-        """Auto-detect the osv-scanner binary location."""
-        # 1. Check PATH first
-        for cmd in self.DEFAULT_COMMANDS:
-            try:
-                result = subprocess.run(
-                    [cmd, "--version"],
-                    capture_output=True, text=True, timeout=5,
-                )
-                if result.returncode == 0:
-                    return cmd
-            except (FileNotFoundError, PermissionError):
-                continue
-
-        # 2. Check same directory as the project root
-        #    scanners/osv_scanner.py -> .parent = scanners/ -> .parent = project root
-        project_root = Path(__file__).resolve().parent.parent
-        names = ["osv-scanner.exe", "osv-scanner"] if os.name == "nt" else ["osv-scanner"]
-        for name in names:
-            candidate = project_root / name
-            if candidate.exists() and (os.name == "nt" or os.access(candidate, os.X_OK)):
-                logger.info("OSV-Scanner found at: %s", candidate)
-                return str(candidate)
-
+        """Auto-detect osv-scanner: PATH, ~/.threatlens/bin, then the current folder."""
+        found = paths.find_tool("osv-scanner")
+        if found:
+            logger.info("OSV-Scanner found at: %s", found)
+            return found
         return "osv-scanner"  # fallback – will fail gracefully in scan()
 
     def _check_installed(self) -> bool:

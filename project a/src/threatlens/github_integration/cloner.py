@@ -6,7 +6,7 @@
 # so the SecurityEngine can scan it like any local folder.
 #
 # Clone folder = THREATLENS_CLONE_DIR from .env if set,
-#                otherwise project a/tmp_repos/
+#                otherwise ~/.threatlens/tmp_repos/
 #
 #   - shallow clone (--depth 1): only the latest snapshot, no history
 #   - token is sent in an HTTP header via environment variables,
@@ -22,10 +22,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Importing client also loads .env, so THREATLENS_CLONE_DIR is available.
-from github_integration.client import PROJECT_ROOT
-from github_integration.repos import RepoInfo
-
-DEFAULT_CLONE_DIR = PROJECT_ROOT / "tmp_repos"   # already in .gitignore
+import threatlens.github_integration.client  # noqa: F401  (loads .env)
+from threatlens import paths
+from threatlens.github_integration.repos import RepoInfo
 
 CLONE_TIMEOUT_SECONDS = 300                    # give up after 5 minutes
 
@@ -39,10 +38,10 @@ def get_clone_dir() -> Path:
 
     Read from the THREATLENS_CLONE_DIR setting (in .env) so each person
     can choose their own location without changing the code. Falls back
-    to project a/tmp_repos/ if it is not set.
+    to ~/.threatlens/tmp_repos/ if it is not set.
     """
     configured = os.getenv("THREATLENS_CLONE_DIR", "").strip()
-    folder = Path(configured).expanduser() if configured else DEFAULT_CLONE_DIR
+    folder = Path(configured).expanduser() if configured else paths.default_clone_dir()
     folder.mkdir(parents=True, exist_ok=True)
     return folder.resolve()
 
@@ -152,23 +151,23 @@ def clone_repo(repo: RepoInfo, token: str | None = None, ref: str | None = None)
 
 
 # Run directly to test:
-#     python -m github_integration.cloner owner/repo        -> shows branches, asks which one
-#     python -m github_integration.cloner owner/repo dev    -> clones branch "dev" directly
+#     python -m threatlens.github_integration.cloner owner/repo        -> shows branches, asks which one
+#     python -m threatlens.github_integration.cloner owner/repo dev    -> clones branch "dev" directly
 if __name__ == "__main__":
     import sys
     import time
 
-    from github_integration.client import (
+    from threatlens.github_integration.client import (
         GitHubAuthError,
         get_github_client,
         get_token,
         verify_connection,
     )
-    from github_integration.branches import BranchError, list_branches, prompt_for_branch
-    from github_integration.repo_selector import RepoSelectionError, select_repo
+    from threatlens.github_integration.branches import BranchError, list_branches, prompt_for_branch
+    from threatlens.github_integration.repo_selector import RepoSelectionError, select_repo
 
     if len(sys.argv) not in (2, 3):
-        print("Usage: python -m github_integration.cloner owner/repo [branch]")
+        print("Usage: python -m threatlens.github_integration.cloner owner/repo [branch]")
         raise SystemExit(2)
 
     try:

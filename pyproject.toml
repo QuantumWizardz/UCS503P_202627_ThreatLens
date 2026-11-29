@@ -1,11 +1,12 @@
-
 [build-system]
-requires = ["hatchling","hatch-vcs"]
+requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "threatlens"
-version = "0.0.1"
+# "threatlens" on PyPI is an unrelated project, so the distribution is
+# threatlens-scanner. The command and the import name are still `threatlens`.
+name = "threatlens-scanner"
+version = "0.1.0"
 authors = [
   { name="Vidhi Saxena" },
   { name="Yashti Mittal" },
@@ -16,29 +17,53 @@ authors = [
 #     email="bvraghav@gmail.com" },
 # ]
 description = "ThreatLens: unified security scanner (Gitleaks + OSV-Scanner + Semgrep)"
-readme = "README.md"
-requires-python = ">=3.8"
+readme = "project a/README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = ["security", "sast", "secrets", "gitleaks", "semgrep", "osv-scanner", "vulnerabilities"]
 classifiers = [
     # See: https://pypi.org/classifiers/
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "Operating System :: POSIX",
-    "Programming Language :: Unix Shell",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
 ]
-dependencies = ["click"]
+dependencies = [
+  "PyGithub>=2.3",
+  "python-dotenv>=1.0",
+  "semgrep>=1.50",
+]
+
+[project.optional-dependencies]
+# Only needed for the GitHub webhook server (threatlens.github_integration.webhook_server).
+webhook = ["flask>=3.0"]
+dev = ["flask>=3.0", "pytest>=8", "pytest-mock>=3.14", "build", "twine"]
+
+[project.scripts]
+threatlens = "threatlens.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens"
 Issues = "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens/issues"
 
+[tool.hatch.build.targets.wheel]
+packages = ["project a/src/threatlens"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["project a/src", "project a/README.md", "LICENSE", "pyproject.toml"]
+
 # Adapted from https://stackoverflow.com/a/50156706
 [tool.pytest.ini_options]
 pythonpath = [
-  "project a"
+  "project a/src"
 ]
 testpaths = [
   "project a/tests"

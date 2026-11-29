@@ -19,17 +19,17 @@ from dataclasses import dataclass, field
 
 from github import Github
 
-from engine.security_engine import ScanReport
-from github_integration.cleanup import temporary_clone
-from github_integration.client import get_github_client, get_token, verify_connection
-from github_integration.repo_scanner import scan_cloned_repo
-from github_integration.repo_selector import select_repo
-from github_integration.repos import RepoInfo
+from threatlens.engine.security_engine import ScanReport
+from threatlens.github_integration.cleanup import temporary_clone
+from threatlens.github_integration.client import get_github_client, get_token, verify_connection
+from threatlens.github_integration.repo_scanner import scan_cloned_repo
+from threatlens.github_integration.repo_selector import select_repo
+from threatlens.github_integration.repos import RepoInfo
 
 # Errors callers should catch (re-exported so Stage 5 imports them from one place):
-from github_integration.client import GitHubAuthError            # noqa: F401  bad/missing token
-from github_integration.repo_selector import RepoSelectionError  # noqa: F401  bad name / not found / too big
-from github_integration.cloner import CloneError                 # noqa: F401  branch missing / git failed
+from threatlens.github_integration.client import GitHubAuthError            # noqa: F401  bad/missing token
+from threatlens.github_integration.repo_selector import RepoSelectionError  # noqa: F401  bad name / not found / too big
+from threatlens.github_integration.cloner import CloneError                 # noqa: F401  branch missing / git failed
 
 GITHUB_SCAN_ERRORS = (GitHubAuthError, RepoSelectionError, CloneError)
 

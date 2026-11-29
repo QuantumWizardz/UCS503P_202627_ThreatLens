@@ -13,10 +13,10 @@ import sys
 import os
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-from engine.security_engine import SecurityEngine
-from scanners.gitleaks_scanner import GitleaksScanner
+from threatlens.engine.security_engine import SecurityEngine
+from threatlens.scanners.gitleaks_scanner import GitleaksScanner
 
 logging.basicConfig(
     level=logging.INFO,
