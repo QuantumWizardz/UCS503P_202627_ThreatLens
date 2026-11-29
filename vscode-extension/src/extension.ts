@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { DiagnosticsManager } from './diagnostics';
-import { EngineRunner } from './engineRunner';
+import { CliNotFoundError, EngineRunner, INSTALL_COMMAND, PIP_PACKAGE } from './engineRunner';
 import { ThreatLensQuickFixProvider } from './quickFixProvider';
 import { ThreatLensTreeDataProvider } from './treeView';
 import { ScanResultSuccess } from './types';
@@ -17,6 +17,11 @@ let scanInProgress = false;
 let rescanQueued = false;
 let saveTimer: NodeJS.Timeout | undefined;
 const SAVE_DEBOUNCE_MS = 1500;
+
+// Checked once per session (and again after "Install Scanners").
+let setupChecked = false;
+
+const INSTALL_GUIDE_URL = 'https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens#quick-start';
 
 export function activate(context: vscode.ExtensionContext) {
   outputChannel = vscode.window.createOutputChannel('ThreatLens');
@@ -54,6 +59,8 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('threatlens.scanGitHubRepo', () => scanGitHubRepoCommand()),
     vscode.commands.registerCommand('threatlens.clearFindings', () => clearFindingsCommand()),
     vscode.commands.registerCommand('threatlens.showOutput', () => outputChannel.show()),
+    vscode.commands.registerCommand('threatlens.installTools', () => installToolsCommand()),
+    vscode.commands.registerCommand('threatlens.checkSetup', () => checkSetup(true)),
     vscode.commands.registerCommand('threatlens.showFindingDetails', (diag: vscode.Diagnostic) => {
       vscode.window.showInformationMessage(diag.message, { modal: true });
     }),
@@ -62,6 +69,20 @@ export function activate(context: vscode.ExtensionContext) {
       const fixText = fixIndex !== -1 ? message.substring(fixIndex + 5) : message;
       vscode.env.clipboard.writeText(fixText);
       vscode.window.showInformationMessage('ThreatLens: Remediation copied to clipboard.');
+    })
+  );
+
+  // A changed setting or newly trusted workspace may change which CLI we should use.
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('threatlens.executablePath') || e.affectsConfiguration('threatlens.pythonPath')) {
+        engineRunner.reset();
+        setupChecked = false;
+      }
+    }),
+    vscode.workspace.onDidGrantWorkspaceTrust(() => {
+      engineRunner.reset();
+      setupChecked = false;
     })
   );
 
@@ -108,6 +129,14 @@ async function scanWorkspaceCommand(silent: boolean = false) {
   }
   scanInProgress = true;
 
+  try {
+    await checkSetup(false, silent);
+  } catch (err: any) {
+    scanInProgress = false;
+    reportCliProblem(err, silent);
+    return;
+  }
+
   statusBarItem.text = '$(sync~spin) ThreatLens: Scanning...';
   statusBarItem.tooltip = 'ThreatLens scan in progress...';
 
@@ -128,6 +157,10 @@ async function scanWorkspaceCommand(silent: boolean = false) {
       }
     );
   } catch (err: any) {
+    if (err instanceof CliNotFoundError) {
+      reportCliProblem(err, silent);
+      return;
+    }
     statusBarItem.text = '$(error) ThreatLens: Error';
     statusBarItem.tooltip = 'Last scan failed. Click to view logs.';
     statusBarItem.command = 'threatlens.showOutput';
@@ -152,6 +185,13 @@ async function scanGitHubRepoCommand() {
   });
 
   if (!repoInput) {
+    return;
+  }
+
+  try {
+    await checkSetup(false);
+  } catch (err: any) {
+    reportCliProblem(err, false);
     return;
   }
 
@@ -201,6 +241,10 @@ async function scanGitHubRepoCommand() {
       }
     );
   } catch (err: any) {
+    if (err instanceof CliNotFoundError) {
+      reportCliProblem(err, false);
+      return;
+    }
     statusBarItem.text = '$(error) ThreatLens: Error';
     vscode.window.showErrorMessage(`ThreatLens Remote Scan Failed: ${err.message}`, 'View Logs').then((sel) => {
       if (sel === 'View Logs') {
@@ -273,6 +317,124 @@ function handleSuccessfulScan(result: ScanResultSuccess, rootPath: string, silen
         }
       });
     }
+  }
+}
+
+// ── Setup: is the CLI installed, and are its scanners? ──────
+
+/**
+ * Make sure the CLI exists (throws CliNotFoundError if not) and, once per
+ * session, warn if Gitleaks / OSV-Scanner / Semgrep are missing.
+ * `explicit` = the user ran "ThreatLens: Check Setup" and wants an answer.
+ */
+async function checkSetup(explicit: boolean, silent: boolean = false): Promise<void> {
+  engineRunner.resolveCli(); // throws CliNotFoundError
+  if (setupChecked && !explicit) {
+    return;
+  }
+
+  let doctor;
+  try {
+    doctor = await engineRunner.doctor();
+  } catch (err: any) {
+    outputChannel.appendLine(`[ThreatLens] Setup check failed: ${err.message}`);
+    if (explicit) {
+      vscode.window.showErrorMessage(`ThreatLens: Setup check failed: ${err.message}`, 'View Logs')
+        .then((sel) => sel && outputChannel.show());
+    }
+    return; // don't block the scan; the scan itself will report problems
+  }
+  setupChecked = true;
+
+  if (!doctor.tools) {
+    const msg = `ThreatLens: your CLI is outdated. Run: pip install -U ${PIP_PACKAGE}`;
+    outputChannel.appendLine(`[ThreatLens] ${msg}`);
+    if (!silent) {
+      vscode.window.showWarningMessage(msg);
+    }
+    return;
+  }
+
+  outputChannel.appendLine(`[ThreatLens] CLI version ${doctor.version}`);
+  for (const t of doctor.tools) {
+    outputChannel.appendLine(`[ThreatLens]   ${t.name}: ${t.installed ? `${t.version} (${t.path})` : 'MISSING'}`);
+  }
+
+  const missing = doctor.tools.filter((t) => !t.installed).map((t) => t.name);
+  if (missing.length === 0) {
+    if (explicit) {
+      vscode.window.showInformationMessage(`ThreatLens ${doctor.version}: all scanners are installed.`);
+    }
+    return;
+  }
+  if (silent && !explicit) {
+    return;
+  }
+  const onlySemgrep = missing.length === 1 && missing[0] === 'semgrep';
+  const actions = onlySemgrep ? ['View Logs'] : ['Install Scanners', 'View Logs'];
+  vscode.window
+    .showWarningMessage(
+      `ThreatLens: ${missing.join(', ')} not installed, so scans will be incomplete.` +
+        (onlySemgrep ? ` Reinstall with: ${INSTALL_COMMAND}` : ''),
+      ...actions
+    )
+    .then((sel) => {
+      if (sel === 'Install Scanners') {
+        installToolsCommand();
+      } else if (sel === 'View Logs') {
+        outputChannel.show();
+      }
+    });
+}
+
+/** Explain a missing CLI with buttons that fix it. */
+function reportCliProblem(err: any, silent: boolean) {
+  statusBarItem.text = '$(error) ThreatLens: Not installed';
+  statusBarItem.tooltip = err.message;
+  statusBarItem.command = 'threatlens.checkSetup';
+  if (silent) {
+    outputChannel.appendLine(`[ThreatLens] ${err.message}`);
+    return;
+  }
+  if (!(err instanceof CliNotFoundError)) {
+    vscode.window.showErrorMessage(`ThreatLens: ${err.message}`, 'View Logs').then((sel) => sel && outputChannel.show());
+    return;
+  }
+  vscode.window
+    .showErrorMessage(
+      `ThreatLens needs its command-line tool. Install it with "${INSTALL_COMMAND}", then run "ThreatLens: Install Scanners".`,
+      'Copy Install Command',
+      'Open Install Guide',
+      'Settings'
+    )
+    .then((sel) => {
+      if (sel === 'Copy Install Command') {
+        vscode.env.clipboard.writeText(INSTALL_COMMAND);
+        vscode.window.showInformationMessage(
+          `Copied "${INSTALL_COMMAND}". Run it in a terminal, then scan again.`
+        );
+      } else if (sel === 'Open Install Guide') {
+        vscode.env.openExternal(vscode.Uri.parse(INSTALL_GUIDE_URL));
+      } else if (sel === 'Settings') {
+        vscode.commands.executeCommand('workbench.action.openSettings', 'threatlens');
+      }
+    });
+}
+
+async function installToolsCommand() {
+  try {
+    engineRunner.resolveCli();
+  } catch (err: any) {
+    reportCliProblem(err, false);
+    return;
+  }
+  const code = await engineRunner.runInTerminal(['install-tools'], 'Install Scanners');
+  setupChecked = false;
+  if (code === 0) {
+    vscode.window.showInformationMessage('ThreatLens: Scanners installed. You can scan now.', 'Scan Workspace')
+      .then((sel) => sel && vscode.commands.executeCommand('threatlens.scanWorkspace'));
+  } else {
+    vscode.window.showErrorMessage('ThreatLens: Installing scanners failed. See the terminal for details.');
   }
 }
 
