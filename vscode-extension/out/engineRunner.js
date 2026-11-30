@@ -33,15 +33,20 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EngineRunner = exports.CliNotFoundError = exports.INSTALL_COMMAND = exports.PIP_PACKAGE = void 0;
+exports.EngineRunner = exports.CliNotFoundError = exports.UPGRADE_COMMAND = exports.INSTALL_COMMAND = exports.PIP_SOURCE = void 0;
 const cp = __importStar(require("child_process"));
 const fs = __importStar(require("fs"));
 const os = __importStar(require("os"));
 const path = __importStar(require("path"));
 const vscode = __importStar(require("vscode"));
-/** The pip package that provides the `threatlens` command. */
-exports.PIP_PACKAGE = 'threatlens-scanner';
-exports.INSTALL_COMMAND = `pip install ${exports.PIP_PACKAGE}`;
+/**
+ * Where pip gets the `threatlens` command. The CLI is not on PyPI yet, so this
+ * installs a tagged release straight from GitHub. Once `threatlens-scanner` is
+ * published to PyPI, change PIP_SOURCE to 'threatlens-scanner'.
+ */
+exports.PIP_SOURCE = 'git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0';
+exports.INSTALL_COMMAND = `pip install ${exports.PIP_SOURCE}`;
+exports.UPGRADE_COMMAND = `pip install -U ${exports.PIP_SOURCE}`;
 /** Thrown when the `threatlens` command cannot be found anywhere. */
 class CliNotFoundError extends Error {
     constructor() {
