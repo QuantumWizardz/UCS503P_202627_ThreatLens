@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 import pytest
 
-from github_integration import cleanup
-from scanners.gitleaks_scanner import GitleaksScanner
-from scanners.osv_scanner import OsvScanner
+from threatlens.github_integration import cleanup
+from threatlens.scanners.gitleaks_scanner import GitleaksScanner
+from threatlens.scanners.osv_scanner import OsvScanner
 
 
 # ── Stale clone cleanup ──────────────────────────────────────────
@@ -76,7 +76,7 @@ def _fake_gitleaks(returncode, report_content=None):
 
 
 def test_gitleaks_error_exit_is_not_treated_as_clean(tmp_path):
-    with patch("scanners.gitleaks_scanner.subprocess.run", _fake_gitleaks(1)):
+    with patch("threatlens.scanners.gitleaks_scanner.subprocess.run", _fake_gitleaks(1)):
         with pytest.raises(RuntimeError, match="unexpected code 1"):
             GitleaksScanner(gitleaks_cmd="gitleaks-test").scan(str(tmp_path))
 
@@ -86,14 +86,14 @@ def test_gitleaks_leaks_exit_code_parses_findings(tmp_path):
               ' "Secret": "abcd1234efgh", "Description": "key", "Fingerprint": "x"}]'
               % (tmp_path / "config.py").as_posix())
     fake = _fake_gitleaks(GitleaksScanner.LEAKS_EXIT_CODE, report)
-    with patch("scanners.gitleaks_scanner.subprocess.run", fake):
+    with patch("threatlens.scanners.gitleaks_scanner.subprocess.run", fake):
         findings = GitleaksScanner(gitleaks_cmd="gitleaks-test").scan(str(tmp_path))
     assert len(findings) == 1
     assert "--exit-code" in fake.last_cmd
 
 
 def test_gitleaks_leaks_but_empty_report_is_an_error(tmp_path):
-    with patch("scanners.gitleaks_scanner.subprocess.run",
+    with patch("threatlens.scanners.gitleaks_scanner.subprocess.run",
                _fake_gitleaks(GitleaksScanner.LEAKS_EXIT_CODE, "")):
         with pytest.raises(RuntimeError, match="empty"):
             GitleaksScanner(gitleaks_cmd="gitleaks-test").scan(str(tmp_path))
@@ -102,12 +102,12 @@ def test_gitleaks_leaks_but_empty_report_is_an_error(tmp_path):
 def test_gitleaks_no_git_flag_for_clones(tmp_path):
     (tmp_path / ".git").mkdir()
     fake = _fake_gitleaks(0, "[]")
-    with patch("scanners.gitleaks_scanner.subprocess.run", fake):
+    with patch("threatlens.scanners.gitleaks_scanner.subprocess.run", fake):
         GitleaksScanner(gitleaks_cmd="gitleaks-test", no_git=True).scan(str(tmp_path))
     assert "--no-git" in fake.last_cmd
 
     fake = _fake_gitleaks(0, "[]")
-    with patch("scanners.gitleaks_scanner.subprocess.run", fake):
+    with patch("threatlens.scanners.gitleaks_scanner.subprocess.run", fake):
         GitleaksScanner(gitleaks_cmd="gitleaks-test").scan(str(tmp_path))
     assert "--no-git" not in fake.last_cmd       # local repo: still scans git history
 

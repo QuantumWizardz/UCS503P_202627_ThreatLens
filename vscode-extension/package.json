@@ -1,18 +1,28 @@
 {
   "name": "threatlens-vscode",
-  "displayName": "ThreatLens - AI Code Security",
-  "description": "Unified AI-code security scanner: secrets detection, vulnerable dependencies, and insecure code patterns.",
-  "version": "0.1.0",
-  "publisher": "threatlens",
+  "displayName": "ThreatLens",
+  "description": "A code security extension that brings Gitleaks, OSV-Scanner, and Semgrep findings into VS Code.",
+  "version": "0.2.0",
+  "icon": "resources/icon.png",
+  "license": "MIT",
+  "homepage": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens",
+  "bugs": {
+    "url": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens/issues"
+  },
+  "galleryBanner": {
+    "color": "#1e1b4b",
+    "theme": "dark"
+  },
+  "publisher": "QuantumWizardz",
   "repository": {
     "type": "git",
-    "url": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens"
+    "url": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens",
+    "directory": "vscode-extension"
   },
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Security",
     "Linters"
   ],
   "keywords": [
@@ -50,6 +60,16 @@
         "command": "threatlens.showOutput",
         "title": "ThreatLens: Show Output Logs",
         "icon": "$(output)"
+      },
+      {
+        "command": "threatlens.installTools",
+        "title": "ThreatLens: Install Scanners (Gitleaks + OSV-Scanner)",
+        "icon": "$(desktop-download)"
+      },
+      {
+        "command": "threatlens.checkSetup",
+        "title": "ThreatLens: Check Setup",
+        "icon": "$(checklist)"
       }
     ],
     "viewsContainers": {
@@ -91,15 +111,17 @@
     "configuration": {
       "title": "ThreatLens",
       "properties": {
+        "threatlens.executablePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to the `threatlens` command. Leave blank to find it automatically (workspace virtualenv, `PATH`, pip/pipx install folders). Install it with `pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0`."
+        },
         "threatlens.pythonPath": {
           "type": "string",
           "default": "",
-          "description": "Custom path to the Python executable (leave blank to use the active environment or 'python3')."
-        },
-        "threatlens.cliPath": {
-          "type": "string",
-          "default": "",
-          "description": "Absolute path to threatlens.py (leave blank to auto-detect inside the workspace)."
+          "scope": "machine-overridable",
+          "markdownDescription": "Python interpreter that has ThreatLens installed; ThreatLens runs `<python> -m threatlens`. Leave blank to use `threatlens.executablePath` or auto-detection."
         },
         "threatlens.autoScanOnSave": {
           "type": "boolean",
@@ -107,17 +129,44 @@
           "description": "Automatically scan the workspace on file save."
         }
       }
-    }
+    },
+    "taskDefinitions": [
+      {
+        "type": "threatlens",
+        "properties": {}
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "build": "npm run compile"
+    "build": "npm run compile",
+    "package": "vsce package",
+    "publish": "vsce publish"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.3.3"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In untrusted workspaces ThreatLens only runs the CLI from your user settings or PATH, never a virtualenv inside the workspace.",
+      "restrictedConfigurations": [
+        "threatlens.executablePath",
+        "threatlens.pythonPath"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "ThreatLens scans files on disk."
+    }
+  },
+  "overrides": {
+    "minimatch": "^11.0.1",
+    "glob": "^14.0.2"
   }
 }

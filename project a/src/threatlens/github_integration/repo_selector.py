@@ -11,7 +11,7 @@ import re
 from github import Github
 from github.GithubException import GithubException, UnknownObjectException
 
-from github_integration.repos import RepoInfo
+from threatlens.github_integration.repos import RepoInfo
 
 # Repos bigger than this are refused - cloning and scanning them would be
 # too slow for an interactive tool. GitHub reports size in KB.
@@ -110,18 +110,18 @@ def select_repo(gh: Github, user_input: str) -> RepoInfo:
 
 
 # Run directly to test:
-#     python -m github_integration.repo_selector owner/repo
+#     python -m threatlens.github_integration.repo_selector owner/repo
 if __name__ == "__main__":
     import sys
 
-    from github_integration.client import (
+    from threatlens.github_integration.client import (
         GitHubAuthError,
         get_github_client,
         verify_connection,
     )
 
     if len(sys.argv) != 2:
-        print("Usage: python -m github_integration.repo_selector owner/repo")
+        print("Usage: python -m threatlens.github_integration.repo_selector owner/repo")
         raise SystemExit(2)
 
     try:

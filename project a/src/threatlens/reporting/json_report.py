@@ -16,8 +16,8 @@
 import json
 from pathlib import Path
 
-from engine.finding import Finding
-from engine.security_engine import ScanReport
+from threatlens.engine.finding import Finding
+from threatlens.engine.security_engine import ScanReport
 
 SCHEMA_VERSION = 1
 

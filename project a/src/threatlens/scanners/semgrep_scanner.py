@@ -37,7 +37,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from engine.finding import Finding, Severity
+from threatlens.engine.finding import Finding, Severity
 
 logger = logging.getLogger(__name__)
 

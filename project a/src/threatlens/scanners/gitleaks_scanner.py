@@ -3,12 +3,12 @@
 import json
 import logging
 import os
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from engine.finding import Finding, Severity
+from threatlens import paths
+from threatlens.engine.finding import Finding, Severity
 
 
 logger = logging.getLogger(__name__)
@@ -191,7 +191,7 @@ class GitleaksScanner:
         Args:
             gitleaks_cmd: The command used to invoke Gitleaks.
                           Defaults to 'gitleaks': looked up on PATH, then
-                          next to threatlens.py (like osv-scanner.exe).
+                          then in ~/.threatlens/bin (`threatlens install-tools`).
             no_git:       Scan the files on disk instead of git commits.
                           Used for our shallow GitHub clones: the git history
                           is only one commit anyway, and scanning files means
@@ -203,18 +203,13 @@ class GitleaksScanner:
 
     @staticmethod
     def _resolve_cmd(cmd: str) -> str:
-        """Find gitleaks on PATH, else in the project folder (gitleaks.exe on Windows)."""
+        """Find gitleaks on PATH, in ~/.threatlens/bin, or in the current folder."""
         if cmd != "gitleaks":
             return cmd                      # the caller gave an explicit command/path
-        if shutil.which("gitleaks"):
-            return "gitleaks"
-        project_root = Path(__file__).resolve().parent.parent
-        names = ["gitleaks.exe", "gitleaks"] if os.name == "nt" else ["gitleaks"]
-        for name in names:
-            candidate = project_root / name
-            if candidate.is_file() and (os.name == "nt" or os.access(candidate, os.X_OK)):
-                logger.info("Gitleaks found at: %s", candidate)
-                return str(candidate)
+        found = paths.find_tool("gitleaks")
+        if found:
+            logger.info("Gitleaks found at: %s", found)
+            return found
         return cmd                          # _check_installed() will report it missing
 
  

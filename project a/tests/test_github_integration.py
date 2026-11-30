@@ -2,8 +2,8 @@
 # Unit tests for repo URL normalization, validation, and error contracts.
 
 import unittest
-from github_integration.repo_selector import parse_full_name, RepoSelectionError
-from reporting import json_report
+from threatlens.github_integration.repo_selector import parse_full_name, RepoSelectionError
+from threatlens.reporting import json_report
 
 
 class TestRepoSelector(unittest.TestCase):

@@ -1,6 +1,6 @@
 /**
  * ThreatLens JSON contract types (Schema Version 1)
- * Matching project a/reporting/json_report.py
+ * Matching project a/src/threatlens/reporting/json_report.py
  */
 
 export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO';
@@ -57,5 +57,21 @@ export interface BranchListResult {
   repository?: string;
   default_branch?: string;
   branches?: string[];
+  message?: string;
+}
+
+export interface ToolStatus {
+  name: string;            // "gitleaks" | "osv-scanner" | "semgrep"
+  installed: boolean;
+  path: string | null;
+  version: string | null;
+}
+
+/** `threatlens doctor --json` */
+export interface DoctorResult {
+  schema_version: number;
+  status: 'ok' | 'error';
+  version?: string;        // ThreatLens CLI version
+  tools?: ToolStatus[];    // missing on CLIs older than 0.1.0
   message?: string;
 }

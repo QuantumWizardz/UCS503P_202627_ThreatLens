@@ -12,19 +12,16 @@
 # later switches to a GitHub App, only this file needs to change.
 
 import os
-from pathlib import Path
 
-from dotenv import load_dotenv
 from github import Auth, Github
 from github.GithubException import BadCredentialsException, GithubException
 
-# project a/  (this file is project a/github_integration/client.py)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from threatlens import paths
 
-# Read project a/.env into environment variables (if the file exists).
-# Real environment variables win over .env values (override=False), which
-# is what CI / servers expect.
-load_dotenv(PROJECT_ROOT / ".env", override=False)
+# Read .env (current folder, then ~/.threatlens/.env) into environment
+# variables. Real environment variables win over .env values, which is
+# what CI / servers / the VS Code extension expect.
+paths.load_env()
 
 
 class GitHubAuthError(RuntimeError):
@@ -37,7 +34,8 @@ def get_token() -> str:
     if not token:
         raise GitHubAuthError(
             "GITHUB_TOKEN is not set. Create a fine-grained token on GitHub "
-            "and add a line 'GITHUB_TOKEN=github_pat_...' to project a/.env"
+            "and either set the GITHUB_TOKEN environment variable or add a line "
+            "'GITHUB_TOKEN=github_pat_...' to a .env file in this folder or ~/.threatlens/.env"
         )
     return token
 
@@ -73,7 +71,7 @@ def verify_connection(gh: Github) -> str:
 
 
 # Run directly to test the connection:
-#     python -m github_integration.client
+#     python -m threatlens.github_integration.client
 if __name__ == "__main__":
     try:
         gh = get_github_client()

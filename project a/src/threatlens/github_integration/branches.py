@@ -15,7 +15,7 @@ from itertools import islice
 from github import Github
 from github.GithubException import GithubException
 
-from github_integration.repos import RepoInfo
+from threatlens.github_integration.repos import RepoInfo
 
 
 class BranchError(RuntimeError):
@@ -65,15 +65,15 @@ def prompt_for_branch(branches: list[str], default: str) -> str:
 
 
 # Run directly to test:
-#     python -m github_integration.branches owner/repo
+#     python -m threatlens.github_integration.branches owner/repo
 if __name__ == "__main__":
     import sys
 
-    from github_integration.client import GitHubAuthError, get_github_client, verify_connection
-    from github_integration.repo_selector import RepoSelectionError, select_repo
+    from threatlens.github_integration.client import GitHubAuthError, get_github_client, verify_connection
+    from threatlens.github_integration.repo_selector import RepoSelectionError, select_repo
 
     if len(sys.argv) != 2:
-        print("Usage: python -m github_integration.branches owner/repo")
+        print("Usage: python -m threatlens.github_integration.branches owner/repo")
         raise SystemExit(2)
 
     try:

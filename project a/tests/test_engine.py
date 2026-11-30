@@ -2,9 +2,9 @@
 # Unit tests for SecurityEngine orchestration, deduplication, and consolidation.
 
 import unittest
-from engine.finding import Finding, Severity
-from engine.security_engine import SecurityEngine
-from reporting import json_report
+from threatlens.engine.finding import Finding, Severity
+from threatlens.engine.security_engine import SecurityEngine
+from threatlens.reporting import json_report
 
 
 class MockScanner:
@@ -211,7 +211,7 @@ if __name__ == "__main__":
 
 
 def test_consolidated_finding_keeps_single_reference_url():
-    from engine.security_engine import SecurityEngine
+    from threatlens.engine.security_engine import SecurityEngine
 
     class _S:
         def __init__(self, findings):

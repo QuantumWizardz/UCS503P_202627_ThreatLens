@@ -27,7 +27,7 @@ ThreatLens catches all three in one scan by running three security tools and mer
 
 ## Where you can use it
 
-- **Command line:** `python threatlens.py <folder>` or `python threatlens.py --github owner/repo [--branch name]`
+- **Command line:** `pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0`, then `threatlens <folder>` or `threatlens --github owner/repo [--branch name]`
 - **VS Code extension:** findings appear in the Problems panel and a ThreatLens sidebar, with quick fixes
 - **Pull requests:** a GitHub Actions workflow scans each PR, posts or updates one summary comment,
   and fails the check when HIGH or CRITICAL issues are found

@@ -11,13 +11,13 @@
 
 from pathlib import Path
 
-from engine.finding import Finding
-from engine.security_engine import ScanReport, SecurityEngine
-from github_integration.cleanup import remove_tree
-from github_integration.cloner import ClonedRepo
-from scanners.gitleaks_scanner import GitleaksScanner
-from scanners.osv_scanner import OsvScanner
-from scanners.semgrep_scanner import SemgrepScanner
+from threatlens.engine.finding import Finding
+from threatlens.engine.security_engine import ScanReport, SecurityEngine
+from threatlens.github_integration.cleanup import remove_tree
+from threatlens.github_integration.cloner import ClonedRepo
+from threatlens.scanners.gitleaks_scanner import GitleaksScanner
+from threatlens.scanners.osv_scanner import OsvScanner
+from threatlens.scanners.semgrep_scanner import SemgrepScanner
 
 # Folders that hold OTHER people's code (installed libraries) or caches.
 # Scanning them gives slow scans and hundreds of false alarms - you saw
@@ -113,26 +113,26 @@ def scan_cloned_repo(cloned: ClonedRepo) -> tuple[ScanReport, list[str]]:
 
 
 # Run directly to test:
-#     python -m github_integration.repo_scanner owner/repo          -> asks which branch
-#     python -m github_integration.repo_scanner owner/repo dev      -> branch "dev"
+#     python -m threatlens.github_integration.repo_scanner owner/repo          -> asks which branch
+#     python -m threatlens.github_integration.repo_scanner owner/repo dev      -> branch "dev"
 if __name__ == "__main__":
     import io
     import logging
     import sys
     import time
 
-    from github_integration.branches import BranchError, list_branches, prompt_for_branch
-    from github_integration.cleanup import temporary_clone
-    from github_integration.client import (
-        PROJECT_ROOT,
+    from threatlens import paths
+    from threatlens.github_integration.branches import BranchError, list_branches, prompt_for_branch
+    from threatlens.github_integration.cleanup import temporary_clone
+    from threatlens.github_integration.client import (
         GitHubAuthError,
         get_github_client,
         get_token,
         verify_connection,
     )
-    from github_integration.cloner import CloneError
-    from github_integration.repo_selector import RepoSelectionError, select_repo
-    from reporting.html_report import write_html_report
+    from threatlens.github_integration.cloner import CloneError
+    from threatlens.github_integration.repo_selector import RepoSelectionError, select_repo
+    from threatlens.reporting.html_report import write_html_report
 
     # line_buffering=True -> each print appears immediately, in the right order
     # relative to log messages (which go to stderr unbuffered).
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)   # show scanner warnings/errors only
 
     if len(sys.argv) not in (2, 3):
-        print("Usage: python -m github_integration.repo_scanner owner/repo [branch]")
+        print("Usage: python -m threatlens.github_integration.repo_scanner owner/repo [branch]")
         raise SystemExit(2)
 
     try:
@@ -179,7 +179,7 @@ if __name__ == "__main__":
 
     html_path = write_html_report(
         report,
-        output_dir=PROJECT_ROOT / "reports",
+        output_dir=paths.reports_dir(),
         name=info.full_name.replace("/", "_"),
         details={
             "Repository": info.full_name,

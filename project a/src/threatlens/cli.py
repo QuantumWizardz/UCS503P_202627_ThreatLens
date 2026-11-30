@@ -1,16 +1,19 @@
-# threatlens.py
+# threatlens/cli.py
 #
-# The main CLI entry point for ThreatLens.
+# The `threatlens` command (installed by pip; `python -m threatlens` also works).
 #
 # Scan a folder on this computer:
-#   python threatlens.py ./path-to-repository
+#   threatlens ./path-to-repository
 #
 # Scan a GitHub repository (Stage 4):
-#   python threatlens.py --github owner/repo                 -> asks which branch
-#   python threatlens.py --github owner/repo --branch dev    -> no question
+#   threatlens --github owner/repo                 -> asks which branch
+#   threatlens --github owner/repo --branch dev    -> no question
 #
-# List the branches of a GitHub repository:
-#   python threatlens.py branches owner/repo
+# Other commands:
+#   threatlens branches owner/repo    list the branches of a GitHub repository
+#   threatlens install-tools          download Gitleaks + OSV-Scanner into ~/.threatlens/bin
+#   threatlens doctor                 show which scanners were found
+#   threatlens --version
 #
 # Output options:
 #   --json      print ONE JSON object to stdout (for the VS Code extension)
@@ -23,29 +26,24 @@
 #   2 = could not run (bad token, repo not found, clone failed, bad arguments)
 #       OR at least one scanner failed, so "no issues" can't be trusted
 #
-# Token: read from the GITHUB_TOKEN environment variable, or from .env.
+# Token: read from the GITHUB_TOKEN environment variable, or from a .env
+# file (current folder, then ~/.threatlens/.env).
 # The VS Code extension passes the user's VS Code GitHub login this way.
 
 import argparse
-import io
 import os
 import sys
 from pathlib import Path
 
-# UTF-8 output on Windows terminals; line_buffering keeps prints in order.
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace",
-                              line_buffering=True)
-
-from engine.finding import Severity
-from engine.security_engine import ScanReport, SecurityEngine
-from reporting import json_report
-from reporting.html_report import write_html_report
-from reporting.report_generator import ReportGenerator
-from scanners.gitleaks_scanner import GitleaksScanner
-from scanners.osv_scanner import OsvScanner
-from scanners.semgrep_scanner import SemgrepScanner
-
-REPORTS_DIR = Path(__file__).resolve().parent / "reports"
+from threatlens import __version__, paths
+from threatlens.engine.finding import Severity
+from threatlens.engine.security_engine import ScanReport, SecurityEngine
+from threatlens.reporting import json_report
+from threatlens.reporting.html_report import write_html_report
+from threatlens.reporting.report_generator import ReportGenerator
+from threatlens.scanners.gitleaks_scanner import GitleaksScanner
+from threatlens.scanners.osv_scanner import OsvScanner
+from threatlens.scanners.semgrep_scanner import SemgrepScanner
 
 EXIT_OK = 0
 EXIT_ISSUES_FOUND = 1
@@ -123,7 +121,7 @@ def output_report(report: ScanReport, args, out: Output, name: str,
     elif args.text:
         print("\n" + ReportGenerator().generate_text_report(report))
     else:
-        html_path = write_html_report(report, output_dir=REPORTS_DIR, name=name,
+        html_path = write_html_report(report, output_dir=paths.reports_dir(), name=name,
                                       details=details, open_in_browser=not args.no_open)
         print_short_summary(report, html_path)
 
@@ -153,10 +151,10 @@ def run_local_scan(args, out: Output) -> int:
 
 def run_github_scan(args, out: Output) -> int:
     # Imported here so local scans work even without PyGithub / a token.
-    from github_integration.branches import BranchError, list_branches, prompt_for_branch
-    from github_integration.client import get_github_client, verify_connection
-    from github_integration.pipeline import GITHUB_SCAN_ERRORS, scan_github_repo
-    from github_integration.repo_selector import select_repo
+    from threatlens.github_integration.branches import BranchError, list_branches, prompt_for_branch
+    from threatlens.github_integration.client import get_github_client, verify_connection
+    from threatlens.github_integration.pipeline import GITHUB_SCAN_ERRORS, scan_github_repo
+    from threatlens.github_integration.repo_selector import select_repo
 
     try:
         gh = get_github_client()
@@ -200,7 +198,7 @@ def run_github_scan(args, out: Output) -> int:
 
 def run_branches(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        prog="threatlens.py branches",
+        prog="threatlens branches",
         description="List the branches of a GitHub repository",
     )
     parser.add_argument("repo", metavar="OWNER/REPO")
@@ -208,9 +206,9 @@ def run_branches(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     out = Output(args.json)
 
-    from github_integration.branches import BranchError, list_branches
-    from github_integration.client import GitHubAuthError, get_github_client, verify_connection
-    from github_integration.repo_selector import RepoSelectionError, select_repo
+    from threatlens.github_integration.branches import BranchError, list_branches
+    from threatlens.github_integration.client import GitHubAuthError, get_github_client, verify_connection
+    from threatlens.github_integration.repo_selector import RepoSelectionError, select_repo
 
     try:
         gh = get_github_client()
@@ -235,16 +233,99 @@ def run_branches(argv: list[str]) -> int:
     return EXIT_OK
 
 
+# ── Mode 4: install / check the scanner binaries ─────────────
+
+def run_install_tools(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="threatlens install-tools",
+        description=f"Download Gitleaks and OSV-Scanner into {paths.bin_dir()}",
+    )
+    parser.add_argument("--force", action="store_true",
+                        help="download even if the tool is already installed")
+    args = parser.parse_args(argv)
+
+    from threatlens import tools
+
+    failed = False
+    for name, installer in (("gitleaks", tools.install_gitleaks),
+                            ("osv-scanner", tools.install_osv_scanner)):
+        existing = paths.find_tool(name)
+        if existing and not args.force:
+            print(f" [OK]     {name:<12} already installed: {existing}")
+            continue
+        print(f" [....]   {name:<12} downloading...", flush=True)
+        try:
+            dest = installer()
+        except tools.ToolInstallError as err:
+            print(f" [FAILED] {name:<12} {err}")
+            failed = True
+            continue
+        print(f" [OK]     {name:<12} installed: {dest}")
+
+    print(" [OK]     semgrep      comes with ThreatLens (pip installs it)")
+    if failed:
+        return EXIT_ERROR
+    print("\n Ready. Run: threatlens <folder>")
+    return EXIT_OK
+
+
+def run_doctor(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="threatlens doctor",
+                                     description="Show which scanners ThreatLens can find")
+    parser.add_argument("--json", action="store_true", help="print JSON (for the VS Code extension)")
+    args = parser.parse_args(argv)
+
+    from threatlens import tools
+
+    statuses = tools.check_tools()
+    all_ok = all(t.installed for t in statuses)
+    if args.json:
+        Output(True).result({
+            "schema_version": json_report.SCHEMA_VERSION,
+            "status": "ok",
+            "version": __version__,
+            "tools": [t.to_dict() for t in statuses],
+        })
+    else:
+        print(f"ThreatLens {__version__}")
+        for t in statuses:
+            if t.installed:
+                print(f" [OK]      {t.name:<12} {t.version}  ({t.path})")
+            else:
+                print(f" [MISSING] {t.name:<12}")
+        if not all_ok:
+            print("\n Fix: run 'threatlens install-tools'"
+                  " (semgrep: 'pip install semgrep' in the same environment)")
+    return EXIT_OK if all_ok else EXIT_ERROR
+
+
 # ── Entry point ──────────────────────────────────────────────
 
+SUBCOMMANDS = {
+    "branches": run_branches,
+    "install-tools": run_install_tools,
+    "doctor": run_doctor,
+}
+
+
 def main(argv: list[str] | None = None) -> int:
+    # UTF-8 output on Windows terminals; line_buffering keeps prints in order.
+    # Done here (not at import) so importing threatlens.cli has no side effects.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+
     argv = sys.argv[1:] if argv is None else argv
 
-    # "branches" is a separate command with its own arguments.
-    if argv and argv[0] == "branches":
-        return run_branches(argv[1:])
+    # These are separate commands with their own arguments.
+    if argv and argv[0] in SUBCOMMANDS:
+        return SUBCOMMANDS[argv[0]](argv[1:])
 
-    parser = argparse.ArgumentParser(description="ThreatLens - AI-Powered Code Security Platform")
+    parser = argparse.ArgumentParser(
+        prog="threatlens",
+        description="ThreatLens - AI-Powered Code Security Platform",
+        epilog="Other commands: threatlens branches OWNER/REPO | install-tools | doctor",
+    )
+    parser.add_argument("--version", action="version", version=f"threatlens {__version__}")
     parser.add_argument("repo_path", nargs="?", default=".",
                         help="Local folder to scan (default: current directory)")
     parser.add_argument("--github", metavar="OWNER/REPO",

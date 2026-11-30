@@ -25,9 +25,9 @@ import os
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 # Add the project root to Python path so imports work
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
-from scanners.gitleaks_scanner import GitleaksScanner
+from threatlens.scanners.gitleaks_scanner import GitleaksScanner
 
 # Configure logging so we can see what's happening
 logging.basicConfig(
@@ -100,7 +100,7 @@ def main():
     print(f"   Total findings: {len(findings)}")
 
     # Count by severity
-    from engine.finding import Severity
+    from threatlens.engine.finding import Severity
     severity_counts = {s: 0 for s in Severity}
     for f in findings:
         severity_counts[f.severity] += 1

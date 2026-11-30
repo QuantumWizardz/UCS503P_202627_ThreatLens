@@ -52,9 +52,9 @@ def list_repos(gh: Github, limit: int = 50) -> list[RepoInfo]:
 
 
 # Run directly to test:
-#     python -m github_integration.repos
+#     python -m threatlens.github_integration.repos
 if __name__ == "__main__":
-    from github_integration.client import (
+    from threatlens.github_integration.client import (
         GitHubAuthError,
         get_github_client,
         verify_connection,

@@ -21,15 +21,22 @@ On top of the engine you can:
 ## Quick start
 
 ```bash
-cd "project a"
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt   # includes Semgrep
-# Install Gitleaks and OSV-Scanner from their GitHub releases (or put the .exe next to threatlens.py)
+pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
+                                           # includes Semgrep (or: pipx install ...); not on PyPI yet
+threatlens install-tools                   # downloads Gitleaks + OSV-Scanner, checksum-verified
 
-python threatlens.py ./some-project               # scan a folder, opens the HTML report
-python threatlens.py --github owner/repo          # scan a GitHub repo (needs GITHUB_TOKEN in .env)
-python threatlens.py ./some-project --json        # JSON for tools/CI
+threatlens ./some-project                  # scan a folder, opens the HTML report
+threatlens --github owner/repo             # scan a GitHub repo (needs GITHUB_TOKEN)
+threatlens ./some-project --json           # JSON for tools/CI
+threatlens doctor                          # check all 3 scanners are found
+```
+
+Working on ThreatLens itself? From the repository root:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate                     # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -e ".[dev]"                    # editable install + test tools
 ```
 
 Exit codes: `0` clean, `1` HIGH/CRITICAL found, `2` couldn't complete (including "a scanner failed").
@@ -40,10 +47,13 @@ Full CLI, CI and webhook documentation: [`project a/README.md`](project%20a/READ
 
 | Path | Contents |
 |---|---|
-| `project a/` | The ThreatLens engine, CLI, scanners, reports, GitHub integration and tests |
+| `project a/src/threatlens/` | The `threatlens` Python package: engine, CLI, scanners, reports, GitHub integration |
+| `project a/tests/` | Tests (`pytest` from the repository root) |
 | `project a/test-repo/` | A **deliberately vulnerable** demo project (fake secrets, old packages) to scan |
 | `vscode-extension/` | The VS Code extension (TypeScript source in `src/`, compiled in `out/`) |
-| `.github/workflows/threatlens.yml` | PR security gate |
+| `.github/workflows/threatlens.yml` | Tests on Linux/macOS/Windows + PR security gate |
+| `.github/workflows/publish.yml` | Publishes to PyPI when a GitHub Release is created |
+| `pyproject.toml` | Package metadata (PyPI name `threatlens-scanner`, command `threatlens`) |
 | `journals/` | Weekly journals, one folder per team member |
 | `project-proposal/`, `project-report-prototype-stage/`, `project-report-final/` | Course reports (LaTeX) |
 | `docs/` | Documentation site (built with MkDocs on every push to `master`) |
@@ -51,8 +61,7 @@ Full CLI, CI and webhook documentation: [`project a/README.md`](project%20a/READ
 ## Tests
 
 ```bash
-cd "project a"
-python -m pytest -q
+pytest -q          # from the repository root, after pip install -e ".[dev]"
 ```
 
 ## Docs site
