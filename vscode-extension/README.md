@@ -9,12 +9,16 @@ findings, and shows the results in the Problems panel and a sidebar.
 The extension drives the ThreatLens command-line tool, which needs **Python 3.10+**:
 
 ```bash
-pip install threatlens-scanner        # or: pipx install threatlens-scanner
+pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
+# or: pipx install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
 ```
 
 Then run **ThreatLens: Install Scanners** from the Command Palette (or `threatlens install-tools`
 in a terminal). It downloads Gitleaks and OSV-Scanner into `~/.threatlens/bin` and checks their
 SHA-256 checksums. Semgrep comes with the pip package.
+
+> The CLI is not on PyPI yet, so this installs the tagged release `cli-v0.1.0` from GitHub.
+> Use a virtualenv or pipx if your system Python refuses `pip install` ("externally managed").
 
 Run **ThreatLens: Check Setup** at any time to see what was found.
 
@@ -44,7 +48,7 @@ Run **ThreatLens: Check Setup** at any time to see what was found.
 | Setting | Default | |
 |---|---|---|
 | `threatlens.executablePath` | *(blank)* | Path to the `threatlens` command. Blank = find it automatically |
-| `threatlens.pythonPath` | *(blank)* | A Python with `threatlens-scanner` installed; runs `python -m threatlens` |
+| `threatlens.pythonPath` | *(blank)* | A Python with ThreatLens installed; runs `python -m threatlens` |
 | `threatlens.autoScanOnSave` | `false` | Rescan after saving. Saves are batched and only one scan runs at a time |
 
 When both paths are blank, the extension looks in this order:

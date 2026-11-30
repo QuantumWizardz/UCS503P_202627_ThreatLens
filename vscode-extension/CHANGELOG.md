@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- Works with the pip-installed CLI (`pip install threatlens-scanner`). You no longer need a clone
+- Works with the pip-installed CLI (`pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0`). You no longer need a clone
   of the ThreatLens repository.
 - Finds the `threatlens` command automatically: a workspace virtualenv (trusted workspaces only),
   `PATH`, or the usual pip/pipx install folders.

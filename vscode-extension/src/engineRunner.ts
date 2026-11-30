@@ -5,9 +5,14 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { BranchListResult, DoctorResult, ScanResult } from './types';
 
-/** The pip package that provides the `threatlens` command. */
-export const PIP_PACKAGE = 'threatlens-scanner';
-export const INSTALL_COMMAND = `pip install ${PIP_PACKAGE}`;
+/**
+ * Where pip gets the `threatlens` command. The CLI is not on PyPI yet, so this
+ * installs a tagged release straight from GitHub. Once `threatlens-scanner` is
+ * published to PyPI, change PIP_SOURCE to 'threatlens-scanner'.
+ */
+export const PIP_SOURCE = 'git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0';
+export const INSTALL_COMMAND = `pip install ${PIP_SOURCE}`;
+export const UPGRADE_COMMAND = `pip install -U ${PIP_SOURCE}`;
 
 /** How to start the ThreatLens CLI: `command ...prefixArgs <our args>`. */
 export interface CliInvocation {
