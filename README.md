@@ -21,7 +21,8 @@ On top of the engine you can:
 ## Quick start
 
 ```bash
-pip install threatlens-scanner             # includes Semgrep (or: pipx install threatlens-scanner)
+pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
+                                           # includes Semgrep (or: pipx install ...); not on PyPI yet
 threatlens install-tools                   # downloads Gitleaks + OSV-Scanner, checksum-verified
 
 threatlens ./some-project                  # scan a folder, opens the HTML report

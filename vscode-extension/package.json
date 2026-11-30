@@ -116,13 +116,13 @@
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "Path to the `threatlens` command. Leave blank to find it automatically (workspace virtualenv, `PATH`, pip/pipx install folders). Install it with `pip install threatlens-scanner`."
+          "markdownDescription": "Path to the `threatlens` command. Leave blank to find it automatically (workspace virtualenv, `PATH`, pip/pipx install folders). Install it with `pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0`."
         },
         "threatlens.pythonPath": {
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "Python interpreter that has `threatlens-scanner` installed; ThreatLens runs `<python> -m threatlens`. Leave blank to use `threatlens.executablePath` or auto-detection."
+          "markdownDescription": "Python interpreter that has ThreatLens installed; ThreatLens runs `<python> -m threatlens`. Leave blank to use `threatlens.executablePath` or auto-detection."
         },
         "threatlens.autoScanOnSave": {
           "type": "boolean",
@@ -149,8 +149,8 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
-    "typescript": "^5.3.3",
-    "@vscode/vsce": "^3.2.1"
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.3.3"
   },
   "capabilities": {
     "untrustedWorkspaces": {
@@ -165,5 +165,9 @@
       "supported": false,
       "description": "ThreatLens scans files on disk."
     }
+  },
+  "overrides": {
+    "minimatch": "^11.0.1",
+    "glob": "^14.0.2"
   }
 }

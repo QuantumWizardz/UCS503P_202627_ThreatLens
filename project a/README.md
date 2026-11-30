@@ -59,7 +59,8 @@ ThreatLens is an intelligent, multi-engine security scanning platform designed f
 ## 🛠️ Installation
 
 ```bash
-pip install threatlens-scanner      # or: pipx install threatlens-scanner
+pip install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
+# or: pipx install git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0
 threatlens install-tools            # downloads Gitleaks + OSV-Scanner (SHA-256 verified)
 threatlens doctor                   # check that all 3 scanners are found
 ```
@@ -69,8 +70,9 @@ Requires Python 3.10+. Semgrep is installed by pip as a dependency.
 already have them on your `PATH` (e.g. `brew install gitleaks osv-scanner`),
 ThreatLens uses those and `install-tools` skips them.
 
-> The PyPI name is `threatlens-scanner` (`threatlens` was already taken by an
-> unrelated project). The command you run is still `threatlens`.
+> ThreatLens is not on PyPI yet, so pip installs the tagged release `cli-v0.1.0`
+> from GitHub. Once it is published the PyPI name will be `threatlens-scanner`
+> (`threatlens` is taken by an unrelated project). The command is `threatlens`.
 
 ### Configuration (optional)
 
@@ -154,7 +156,7 @@ The repository includes a ready-to-run GitHub Actions workflow located at:
 ### Webhook Server
 For standalone server deployments receiving GitHub webhook notifications:
 ```bash
-pip install "threatlens-scanner[webhook]"     # adds Flask
+pip install "threatlens-scanner[webhook] @ git+https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens.git@cli-v0.1.0"     # adds Flask
 python -m threatlens.github_integration.webhook_server
 ```
 Endpoints:

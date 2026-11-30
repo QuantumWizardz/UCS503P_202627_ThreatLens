@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { DiagnosticsManager } from './diagnostics';
-import { CliNotFoundError, EngineRunner, INSTALL_COMMAND, PIP_PACKAGE } from './engineRunner';
+import { CliNotFoundError, EngineRunner, INSTALL_COMMAND, UPGRADE_COMMAND } from './engineRunner';
 import { ThreatLensQuickFixProvider } from './quickFixProvider';
 import { ThreatLensTreeDataProvider } from './treeView';
 import { ScanResultSuccess } from './types';
@@ -21,7 +21,7 @@ const SAVE_DEBOUNCE_MS = 1500;
 // Checked once per session (and again after "Install Scanners").
 let setupChecked = false;
 
-const INSTALL_GUIDE_URL = 'https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens#quick-start';
+const INSTALL_GUIDE_URL = 'https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens/tree/cli-v0.1.0/vscode-extension#requirements';
 
 export function activate(context: vscode.ExtensionContext) {
   outputChannel = vscode.window.createOutputChannel('ThreatLens');
@@ -347,7 +347,7 @@ async function checkSetup(explicit: boolean, silent: boolean = false): Promise<v
   setupChecked = true;
 
   if (!doctor.tools) {
-    const msg = `ThreatLens: your CLI is outdated. Run: pip install -U ${PIP_PACKAGE}`;
+    const msg = `ThreatLens: your CLI is outdated. Run: ${UPGRADE_COMMAND}`;
     outputChannel.appendLine(`[ThreatLens] ${msg}`);
     if (!silent) {
       vscode.window.showWarningMessage(msg);
