@@ -1,11 +1,11 @@
 {
   "name": "threatlens-vscode",
-  "displayName": "ThreatLens - AI Code Security",
-  "description": "Find hardcoded secrets, vulnerable dependencies and insecure code in one scan (Gitleaks + OSV-Scanner + Semgrep).",
+  "displayName": "ThreatLens",
+  "description": "A code security extension that brings Gitleaks, OSV-Scanner, and Semgrep findings into VS Code.",
   "version": "0.2.0",
   "icon": "resources/icon.png",
   "license": "MIT",
-  "homepage": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens#readme",
+  "homepage": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens",
   "bugs": {
     "url": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens/issues"
   },
@@ -13,7 +13,7 @@
     "color": "#1e1b4b",
     "theme": "dark"
   },
-  "publisher": "threatlens",
+  "publisher": "QuantumWizardz",
   "repository": {
     "type": "git",
     "url": "https://github.com/QuantumWizardz/UCS503P_202627_ThreatLens",
@@ -23,7 +23,6 @@
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Security",
     "Linters"
   ],
   "keywords": [
