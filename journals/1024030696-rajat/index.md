@@ -18,3 +18,4 @@
 - [Week 3 : GitHub API Integration, Remote Cloning & Security Pipeline](./w3-github-integration.md)
 - [Week 4 : VS Code Extension Development, Diagnostics & Quick-Fix Actions](./w4-vscode-extension.md)
 - [Week 5 : CI/CD GitHub Actions PR Security Gate, Webhook Server & Test Suite](./w5-pr-gate-and-webhooks.md)
+- [Week 6 : Packaging for pip, Scanner Installer & Marketplace-Ready VS Code Extension](./w6-packaging-and-release.md)
