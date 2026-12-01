@@ -1,0 +1,1770 @@
+% ThreatLens -- Final Project Report (UCS503P, Group 3C52), TIET report template.
+% Compile with pdfLaTeX + Biber (Overleaf does this automatically).
+\documentclass{tietreport}
+
+% Import images
+\usepackage{graphicx}
+
+% Packages used by this report (tables, code listings, UML diagrams)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,shapes.misc,calc,fit,backgrounds}
+
+\setlist[itemize]{leftmargin=*}
+\setlist[enumerate]{leftmargin=*}
+\renewcommand{\arraystretch}{1.15}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\lstlistingname}{Listing}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black, citecolor=blue!50!black}
+
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    commentstyle=\color{gray},
+    keywordstyle=\color{blue!70!black},
+    stringstyle=\color{red!50!black},
+    xleftmargin=2pt,
+    xrightmargin=2pt
+}
+
+% TikZ styles and macros for the UML diagrams
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,shapes.misc,calc,fit,backgrounds}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tool}[1]{\textsc{#1}}
+
+
+\tikzset{
+    % use case diagram
+    uc/.style={ellipse,draw,align=center,font=\footnotesize,minimum height=1.0cm,text width=2.1cm,inner sep=1pt},
+    sysbox/.style={draw,rounded corners=1pt},
+    % arrows
+    dep/.style={dashed,-{Straight Barb[length=2.2mm,width=2.2mm]}},
+    gen/.style={-{Triangle[open,length=3.2mm,width=3.2mm]}},
+    real/.style={dashed,-{Triangle[open,length=3.2mm,width=3.2mm]}},
+    comp/.style={{Diamond[length=3.4mm,width=2.4mm]}-},
+    aggr/.style={{Diamond[open,length=3.4mm,width=2.4mm]}-},
+    assoc/.style={-{Straight Barb[length=2.2mm,width=2.2mm]}},
+    msg/.style={-{Latex[length=2mm,width=1.8mm]}},
+    ret/.style={dashed,-{Straight Barb[length=2mm,width=2mm]}},
+    % class diagram
+    cls/.style={rectangle split,rectangle split parts=3,draw,font=\scriptsize,text width=4.1cm,align=left,inner sep=3pt,rectangle split part fill={gray!18,white,white}},
+    % activity diagram
+    act/.style={rounded rectangle,draw,font=\scriptsize,align=center,text width=2.3cm,minimum height=0.7cm,inner sep=2pt},
+    dec/.style={diamond,draw,aspect=2,font=\scriptsize,align=center,inner sep=0pt,minimum height=0.8cm},
+    mrg/.style={diamond,draw,minimum width=0.7cm,minimum height=0.5cm,inner sep=0pt},
+    flow/.style={-{Latex[length=2mm,width=1.8mm]}},
+    % misc boxes
+    lyr/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,inner sep=4pt},
+    node/.style={draw,align=center,font=\footnotesize,inner sep=4pt}
+}
+\newcommand{\cname}[1]{\makebox[\linewidth][c]{\textbf{#1}}}
+\newcommand{\cstereo}[2]{\makebox[\linewidth][c]{\scriptsize\guillemotleft #1\guillemotright}\\\makebox[\linewidth][c]{\textbf{#2}}}
+
+\newcommand{\stickman}[4]{% x y nodename label
+  \begin{scope}[shift={(#1,#2)}]
+    \draw (0,0.55) circle (0.13);
+    \draw (0,0.42)--(0,0.05) (-0.22,0.32)--(0.22,0.32) (0,0.05)--(-0.16,-0.30) (0,0.05)--(0.16,-0.30);
+    \node[coordinate] (#3) at (0,0.2) {};
+    \node[below,font=\scriptsize,align=center] at (0,-0.30) {#4};
+  \end{scope}}
+
+
+
+% Bibliography configuration
+\usepackage[
+  date=year,
+  style=alphabetic,
+  backend=biber,
+  sorting=nty,
+  maxnames=5,
+  minnames=3,
+  maxalphanames=4,
+  minalphanames=3,
+  backref=true,
+  doi=false,
+  isbn=false,
+  url=true,
+  eprint=false
+]{biblatex}
+\addbibresource{references.bib}
+
+%% ==================================================
+%% PROJECT DETAILS
+%% ==================================================
+
+% Course/Lab header
+\TitlePageHeader{%
+  UCS503P - Software Engineering (Project)%
+}
+
+% Main project title
+\ProjectTitle{%
+  ThreatLens: AI-Code Security Platform%
+}
+
+% Subtitle or project description
+\ProjectSubTitle{%
+  Final Project Report: Repository Scan and Fix Report (Module 1) and Editor Check (Module 2)%
+}
+
+% Student information
+\author{%
+  \texttt{1024030700} Vidhi Saxena \\
+  \texttt{1024030701} Yashti Mittal \\
+  \texttt{1024030696} Rajat Verma%
+}
+
+% Group number, degree, year, program
+\TitlePageSubText{%
+  Group: \texttt{3C52} BE Third Year, COE%
+}
+
+% Faculty advisor/guide name
+\AdvisorName{%
+  Paramveer Sidhu%
+}
+
+% Evaluation period and department info
+\TitlePageFooterText{{%
+    \large End-Semester Evaluation \\[0.2cm]
+    \bfseries Computer Science and Engineering
+    Department%
+  } \\[0.15cm]
+  Thapar Institute of Engineering and Technology,
+  Patiala%
+}
+
+%% ==================================================
+
+\begin{document}
+
+% Generate title page
+\maketitle
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+AI coding assistants write code quickly, but the code they produce often skips basic security habits: hardcoded passwords and API keys, outdated libraries with known vulnerabilities, and unsafe coding patterns. Good open-source tools exist for each of these problems, but each tool has its own command, its own output format and its own technical vocabulary, so developers must run several tools and interpret several different reports, usually only after the code has already been pushed.
+
+
+\textbf{ThreatLens} is an AI-code security platform that brings these checks together and places them where developers already work. Three existing scanners, \textbf{Gitleaks} (leaked secrets), \textbf{OSV-Scanner} (vulnerable dependencies) and \textbf{Semgrep} (insecure code patterns), run through one shared \texttt{SecurityEngine}. Every result is converted into a single common \texttt{Finding} format, duplicates are removed in two tiers, findings are ranked from CRITICAL to INFO, and each one is explained in plain language with its risk and a suggested fix. Secret values are always redacted, and a scan in which any scanner failed is reported as \emph{incomplete}, never as clean.
+
+
+This final report covers the complete project. The prototype presented at the mid-semester evaluation implemented the engine, the reports and the GitHub connection (Stages 1 to 4). Since then the team completed Stage 5 and added a sixth stage. ThreatLens now runs in three places: as a \textbf{command-line tool} installable with \texttt{pip} (package \texttt{threatlens-{}\allowbreak{}scanner}); as a \textbf{VS Code extension}, published on the Visual Studio Marketplace (version 0.2.0), that shows findings in the Problems panel and a sidebar with quick fixes; and as a \textbf{GitHub Actions pull-request quality gate} that posts one updatable comment on each pull request and fails the check when HIGH or CRITICAL issues are found. A one-command installer downloads the external scanners with SHA-256 verification, and an automated suite of 52 tests runs on Windows, macOS and Linux. The report presents the problem, the development approach, the requirements, the design with UML diagrams, the implementation, testing, the release, the challenges met, and the remaining future work.
+
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Introduction}\label{ch:1}
+
+\section{Background and Motivation}
+
+The idea for ThreatLens came from something we noticed first-hand. A friend had built and deployed a website, and while looking at it we opened the browser inspector out of curiosity. Some API tokens were visible in the network requests, and with them it was possible to reach other users' data. We were not even looking for a problem; it simply turned up during normal use of a live site.
+
+
+That incident made us think about how common such mistakes are, especially now that so much code is written with the help of AI tools. AI assistants generate working code very quickly, but the generated code may contain hardcoded credentials, unsafe practices, vulnerable dependencies or missing access control, because nobody asked the assistant to be careful about them.
+
+
+\section{Problem Statement}
+
+Existing security tools are good at their individual jobs but are hard to use together. The main pain points identified in our proposal are:
+
+
+\begin{itemize}
+  \item \textbf{Too many separate tools:} one tool finds leaked secrets, another finds vulnerable libraries and a third finds insecure code patterns. Developers have to install, run and understand all of them separately.
+  \item \textbf{Problems are found too late:} security mistakes are often discovered only after the code has been pushed, merged or deployed.
+  \item \textbf{Reports are hard to understand:} raw scanner output is full of technical terms, and it is not clear what went wrong or how to fix it.
+  \item \textbf{Repositories become messy:} old and unused files make it harder to see what actually matters (a later module).
+\end{itemize}
+
+\section{Objectives}
+
+The project followed a time-to-value approach: get one complete path working end to end, then bring the same engine to more places. The objectives of the complete project were to:
+
+
+\begin{enumerate}
+  \item run Gitleaks, OSV-Scanner and Semgrep automatically on a folder and combine their results into one common finding format;
+  \item remove duplicate findings, rank the rest by severity and explain each one in plain words: what is wrong, why it is dangerous and how to fix it;
+  \item produce readable reports (HTML, JSON and text) without ever exposing the actual secret, and never report a partial scan as clean;
+  \item connect to GitHub, select a repository and branch, scan it safely in a temporary clone and delete the clone afterwards;
+  \item check code inside the editor through a VS Code extension, before it is pushed;
+  \item scan pull requests automatically, post the result as a comment and block merging when serious issues are found;
+  \item make ThreatLens installable and usable by people outside the team, without cloning our repository.
+\end{enumerate}
+
+\section{Scope of this Report}
+
+This report covers the full implementation of \textbf{Module 1 (Repository Scan and Fix Report)} and \textbf{Module 2 (Editor Check)} from our proposal, organised as six stages (Chapter~\ref{ch:3}). Stages 1 to 4 were described in the prototype-stage report; they are summarised here and updated where the code has changed. Stage 5 (automatic pull-request scanning), the VS Code extension and Stage 6 (packaging and release) are described in full. Modules 3 and 4, the security score and the ``prompt to fix'' feature were not built and are discussed in Chapter~\ref{ch:12}.
+
+
+\chapter{Project Overview}\label{ch:2}
+
+\section{Higher-order Goal}
+
+The long-term goal is to make AI-written code as safe as carefully hand-written code, without slowing developers down. ThreatLens does this by placing security checks at every point where code enters the picture, with all checks sharing one rule book, one engine and one finding format.
+
+
+\section{The Four Modules}
+
+As defined in the proposal, ThreatLens has four modules, each attached to a different moment of the developer's workflow. Table~\ref{tab:1} shows their final status.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|}
+\caption{ThreatLens modules and their final status}\label{tab:1}\\
+\hline
+\textbf{Module} & \textbf{Entry point} & \textbf{Purpose} & \textbf{Final status} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Module} & \textbf{Entry point} & \textbf{Purpose} & \textbf{Final status} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 -- Repo Scan and Fix Report & GitHub repository / pull request & Scan the repository for secrets, vulnerable libraries and unsafe code; explain each problem and suggest a fix; gate pull requests. & \textbf{Complete} (Stages 1--5): CLI, GitHub scans, PR quality gate, webhook server \\
+\hline
+2 -- Editor Check & IDE / editor & Check code inside the editor, before it is pushed. & \textbf{Complete and released}: VS Code extension v0.2.0 on the Marketplace \\
+\hline
+3 -- Prompt Hardening & AI prompt & Add safety instructions to the prompt before code is generated. & Not started (future work) \\
+\hline
+4 -- Deep Scheduled Scan & Scheduler & Periodic deeper scan plus suggestions to clean up unused files and outdated documents. & Not started (future work) \\
+\end{longtable}
+}
+
+\section{Reuse of Existing Engines}
+
+This is an engineering project, not a research project, so the detection itself is done by mature open-source tools. Our own work goes into combining their results, ranking and explaining them, and delivering them in the command line, the editor and GitHub.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.520\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{What is reused and what ThreatLens adds}\label{tab:2}\\
+\hline
+\textbf{Need} & \textbf{Existing tool reused} & \textbf{ThreatLens contribution} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Need} & \textbf{Existing tool reused} & \textbf{ThreatLens contribution} \\
+\hline
+\endhead
+\hline
+\endfoot
+Leaked keys and passwords & Gitleaks & Wrapper, redaction of the secret, severity mapping, plain-language explanation, reliable error detection \\
+\hline
+Vulnerable libraries & OSV-Scanner & Wrapper, CVSS-to-severity mapping, upgrade advice, one finding per manifest file \\
+\hline
+Unsafe code patterns & Semgrep (\texttt{-{}\allowbreak{}-{}\allowbreak{}config auto}) & Wrapper, category and severity mapping, risk text with OWASP/CWE information \\
+\hline
+GitHub access & PyGithub and the \texttt{git} command & Token login, repository and branch selection, safe temporary clone, PR comments \\
+\hline
+Editor integration & VS Code extension API & Problems-panel diagnostics, sidebar, quick fixes, setup checks \\
+\hline
+Automation & GitHub Actions & PR quality gate workflow with a single sticky comment \\
+\hline
+Combining the results & -- & Common \texttt{Finding} model, \texttt{SecurityEngine}, two-tier de-duplication, sorting, reports \\
+\end{longtable}
+}
+
+\section{Time-to-value}
+
+We worked in short weekly cycles. In each cycle one small, testable piece was added, tried on a controlled test repository and fixed before the next piece was started. The first milestone was simply that one leaked secret must be caught and shown in a report an ordinary developer can act on. Every later stage reused the same engine and finding format instead of starting again, which is why the extension and the pull-request gate could be built in a few weeks.
+
+
+\chapter{Development Approach: Six Stages}\label{ch:3}
+
+The work was originally planned as 19 small phases grouped into 5 stages; each phase has one narrow goal that can be tested on its own, and each stage ends with something that works and can be demonstrated. After the mid-semester evaluation we added a sixth stage for packaging and release, because the project could not be called complete while it only worked for people who had cloned our repository.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.090\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.100\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.560\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.250\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|}
+\caption{Stages of the development plan and their final status}\label{tab:3}\\
+\hline
+\textbf{Stage} & \textbf{Phases} & \textbf{Goal} & \textbf{Status} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Stage} & \textbf{Phases} & \textbf{Goal} & \textbf{Status} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & 0--3 & Get local scanning working: install tools, test Gitleaks, run it from Python, read its output & Done (prototype) \\
+\hline
+2 & 4--8 & Add all three scanners under one engine, with one common format, normalisation and duplicate removal & Done (prototype) \\
+\hline
+3 & 9--12 & Understand and report the findings: severity, explanations, report, local testing & Done (prototype) \\
+\hline
+4 & 13--15 & Connect ThreatLens to GitHub: login, select repository and branch, scan the repository & Done (prototype) \\
+\hline
+5 & 16--19 & Scan GitHub changes automatically: webhooks, pull-request/\allowbreak{}push scan, comment on the pull request; plus the VS Code extension (Module 2) & Done (security score replaced by a severity-threshold gate) \\
+\hline
+6 & added & Packaging and distribution: pip package, scanner installer, Marketplace release & Done (VS Code Marketplace live; PyPI upload pending) \\
+\end{longtable}
+}
+
+\section{Stages 1 to 4 (Prototype)}
+
+These stages produced the prototype presented at the mid-semester evaluation. In short: the tools were installed and checked (Phase 0); Gitleaks was tested on a controlled repository, run from Python and its JSON parsed with secrets redacted (Phases 1--3); a common \texttt{Finding} class and the \texttt{SecurityEngine} were built, OSV-Scanner and Semgrep were added, and results were normalised and de-duplicated (Phases 4--8); severities, plain-language explanations, the reports and a single-command run were added (Phases 9--12); and ThreatLens learned to log in to GitHub, select a repository and branch, take a temporary shallow clone, scan it and always delete it (Phases 13--15). Chapter~\ref{ch:5} describes the design that resulted.
+
+
+\section{Stage 5: Automatic GitHub Scanning and the Editor (Phases 16--19)}
+
+\begin{itemize}
+  \item \textbf{Phase 16, webhooks:} a small Flask server (\texttt{webhook\_\allowbreak{}server.\allowbreak{}py}) receives GitHub \texttt{pull\_\allowbreak{}request} events, verifies their HMAC-SHA256 signature, replies at once with \emph{202 Accepted} and runs the scan in the background, because GitHub waits only about ten seconds for a reply.
+  \item \textbf{Phase 17, scan on pull request or push:} a GitHub Actions workflow (\texttt{threatlens.\allowbreak{}yml}) installs ThreatLens and the scanners on a fresh runner and scans the repository on every pull request and every push to \texttt{master}. The webhook server reuses the existing \texttt{scan\_\allowbreak{}github\_\allowbreak{}repo()} function and, for pull requests from forks, scans the fork's branch.
+  \item \textbf{Phase 18, comment on the pull request:} \texttt{pr\_\allowbreak{}commenter.\allowbreak{}py} turns the JSON report into a Markdown summary and posts it as a single ``sticky'' comment that is edited in place on every new commit, instead of adding a new comment each time.
+  \item \textbf{Phase 19, security score:} instead of a numeric score we implemented a \textbf{quality gate}: the check fails when any finding reaches a chosen severity threshold (HIGH by default; CRITICAL, MEDIUM, LOW or NONE can be chosen). A threshold is easier to act on than a score, because it answers the question a reviewer actually has: can this be merged? A numeric score remains future work.
+  \item \textbf{Module 2, the VS Code extension:} written in TypeScript, it runs the ThreatLens command with \texttt{-{}\allowbreak{}-{}\allowbreak{}json} and shows each finding in the Problems panel on its exact line, in a sidebar grouped by severity, and in lightbulb quick fixes that explain the risk and copy the recommended fix.
+\end{itemize}
+
+\section{Stage 6: Packaging and Release (added)}
+
+\begin{itemize}
+  \item The code was moved into a proper Python package, \texttt{threatlens}, with a \texttt{threatlens} command, built with hatchling and named \texttt{threatlens-{}\allowbreak{}scanner} for distribution (the name \texttt{threatlens} on PyPI belongs to an unrelated project).
+  \item All user data moved to one per-user folder, \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}} (reports, temporary clones, scanner binaries and the optional \texttt{.\allowbreak{}env}), because a pip-installed program cannot write next to its own code.
+  \item New \texttt{threatlens install-{}\allowbreak{}tools} and \texttt{threatlens doctor} commands download pinned versions of Gitleaks and OSV-Scanner with SHA-256 verification and report which scanners were found.
+  \item The CI workflow now installs ThreatLens exactly like a user would, runs the tests on Windows, macOS and Linux, and builds and checks the package. A separate publish workflow uploads to PyPI through Trusted Publishing when a GitHub Release is created.
+  \item The extension (v0.2.0) uses the installed command instead of searching for our source files, gained \emph{Install Scanners} and \emph{Check Setup} commands and a restricted mode for untrusted workspaces, and was published on the Visual Studio Marketplace.
+\end{itemize}
+
+\section{Weekly Progress}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.090\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.690\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Progress by week (from the team journals and the repository history)}\label{tab:4}\\
+\hline
+\textbf{Week} & \textbf{Stage / phases} & \textbf{Work done} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Week} & \textbf{Stage / phases} & \textbf{Work done} \\
+\hline
+\endhead
+\hline
+\endfoot
+1 & Planning & Problem identification, idea selection, division into four modules, choice of Module 1 first, research on open-source tools, initial architecture, proposal and presentation \\
+\hline
+2 & Stage 1 (0--3) & Tools installed and verified; controlled \texttt{test-{}\allowbreak{}repo} created; Gitleaks run from Python; JSON output parsed; secrets redacted \\
+\hline
+3 & Stage 2 (4--8) & Common \texttt{Finding} model; \texttt{SecurityEngine}; OSV-Scanner and Semgrep wrappers; normalisation and duplicate removal \\
+\hline
+4 & Stage 3 (9--12) and VS Code start & Severity classification; explanation, risk and fix text; report generator; single-command CLI; first version of the VS Code extension (diagnostics, sidebar, quick fixes) \\
+\hline
+5 & Stage 4 (13--15) and Stage 5 & GitHub login, repository/\allowbreak{}branch selection, shallow clone, guaranteed clean-up; HTML and JSON reports; prototype report (mid-semester); GitHub Actions PR gate, sticky PR comment, webhook server, first automated tests \\
+\hline
+6 & Integration, hardening, Stage 6 & All branches merged into \texttt{master}; full code review and fixes (fail-closed scans, webhook security, safer clean-up, reliable Gitleaks errors, per-file OSV findings); course template replaced with ThreatLens documentation; pip package, scanner installer, CI test matrix, Marketplace release \\
+\end{longtable}
+}
+
+\chapter{Requirements}\label{ch:4}
+
+\section{Functional Requirements}
+
+Requirements FR1--FR13 come from the prototype stage; FR14--FR20 were added for Stages 5 and 6. All of them are implemented.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.100\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.900\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Functional requirements}\label{tab:5}\\
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Requirement} \\
+\hline
+\endhead
+\hline
+\endfoot
+FR1 & The user can scan a local folder with a single command (\texttt{threatlens \textless{}folder\textgreater{}}). \\
+\hline
+FR2 & The system runs Gitleaks, OSV-Scanner and Semgrep on the target and collects their results. \\
+\hline
+FR3 & Results from all scanners are converted into one common \texttt{Finding} format (tool, rule, category, severity, location, description, risk, recommendation, reference, fingerprint). \\
+\hline
+FR4 & Every finding gets one of five severities: CRITICAL, HIGH, MEDIUM, LOW, INFO. \\
+\hline
+FR5 & Duplicate findings are removed (exact duplicates and same-line overlaps) and the list is sorted with the most severe first. \\
+\hline
+FR6 & Every finding is explained in plain language: what is wrong, why it matters and how to fix it. \\
+\hline
+FR7 & The report can be produced as HTML (default), JSON (for tools and the extension) or plain text. \\
+\hline
+FR8 & The actual value of a secret is never shown, logged or stored. \\
+\hline
+FR9 & The user can log in to GitHub with an access token. \\
+\hline
+FR10 & The user can select a repository (as \texttt{owner/\allowbreak{}repo} or a GitHub URL) and a branch. \\
+\hline
+FR11 & The selected repository is cloned into a temporary folder, scanned, and the folder is always deleted afterwards. \\
+\hline
+FR12 & The program ends with an exit code scripts can use: 0 (every scanner ran, no HIGH/CRITICAL), 1 (HIGH or CRITICAL found), 2 (could not complete, including when a scanner failed). \\
+\hline
+FR13 & ThreatLens never changes the scanned code by itself; it only suggests fixes for a person to apply. \\
+\hline
+FR14 & A scan in which any scanner failed is reported as incomplete in every output (exit code, HTML, text, JSON \texttt{complete} flag, extension status bar, PR comment). \\
+\hline
+FR15 & Findings are shown inside VS Code: Problems panel, sidebar grouped by severity, and quick fixes. \\
+\hline
+FR16 & Every pull request and push to the main branch is scanned automatically, and the result is posted as a single pull-request comment that is updated in place. \\
+\hline
+FR17 & The pull-request check fails when a finding reaches the chosen severity threshold, or when the scan is incomplete. \\
+\hline
+FR18 & An optional webhook server scans pull requests on GitHub events, accepting only correctly signed requests. \\
+\hline
+FR19 & ThreatLens can be installed with \texttt{pip}, and the external scanners can be installed with one command (\texttt{threatlens install-{}\allowbreak{}tools}) and checked with \texttt{threatlens doctor}. \\
+\hline
+FR20 & The VS Code extension can be installed from the Visual Studio Marketplace and works without a copy of the ThreatLens source code. \\
+\end{longtable}
+}
+
+\section{Non-functional Requirements}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.820\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Non-functional requirements}\label{tab:6}\\
+\hline
+\textbf{Quality} & \textbf{Requirement} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Quality} & \textbf{Requirement} \\
+\hline
+\endhead
+\hline
+\endfoot
+Security & Secrets are redacted before leaving the scanner wrapper; the GitHub token is passed to \texttt{git} in an HTTP header through environment variables, never in the URL; everything shown in HTML or Markdown is escaped; deletion is restricted to ThreatLens's own clone folders; downloaded scanner binaries are verified against pinned SHA-256 hashes; webhook requests must carry a valid signature; in untrusted VS Code workspaces nothing inside the workspace is executed. \\
+\hline
+Reliability & One failing scanner must not stop the others, but must make the scan \emph{incomplete} rather than clean (fail closed); every external command has a time limit (Gitleaks 120 s, OSV-Scanner 120 s, Semgrep 180 s, clone 300 s). \\
+\hline
+Extensibility & A new scanner is added by implementing one method, \texttt{scan(repo\_\allowbreak{}path)}, and registering it with the engine. \\
+\hline
+Usability & Reports use plain words and give a clear next step for every finding; setup problems are explained with the exact command to fix them. \\
+\hline
+Performance & Shallow clones (latest snapshot only); repositories above 500 MB are refused; installed libraries, virtual environments and caches are skipped; the extension batches saves and never runs two scans at once. \\
+\hline
+Portability & Python 3.10 or newer on Windows, macOS and Linux; the test suite runs on all three in CI. \\
+\hline
+Maintainability & The JSON report carries a \texttt{schema\_\allowbreak{}version}, giving the extension and the PR gate a stable contract; 52 automated tests guard the behaviour. \\
+\end{longtable}
+}
+
+\chapter{System Design}\label{ch:5}
+
+\section{Architecture Overview}
+
+ThreatLens is built in layers around a single engine (Figure~\ref{fig:1}). There are three entry points: the VS Code extension, the \texttt{threatlens} command and the pull-request gate. The extension and the gate do not contain any scanning logic of their own; both run the command and read its JSON output. Below the command, the GitHub integration fetches repositories safely, the tool manager installs the external scanners, the reporting layer writes the results, and the security engine runs the three scanner wrappers, each of which calls one external tool.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[font=\scriptsize,gray,anchor=west] at (-7.3,0.95) {entry points};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm,fill=blue!6] (vs) at (-5.05,0) {\textbf{VS Code extension}\\[-1pt]\scriptsize Marketplace v0.2.0; calls the CLI\\[-2pt]\scriptsize with \texttt{-{}-json}};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm,fill=blue!6] (cli) at (0,0) {\textbf{Command line} \texttt{threatlens}\\[-1pt]\scriptsize pip package \texttt{threatlens-scanner}\\[-2pt]\scriptsize scan, branches, install-tools, doctor};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm,fill=blue!6] (ci) at (5.05,0) {\textbf{PR gate and webhook}\\[-1pt]\scriptsize GitHub Actions workflow\\[-2pt]\scriptsize optional Flask webhook server};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm] (gh) at (-5.05,-2.4) {\textbf{GitHub integration}\\[-1pt]\scriptsize login, select repo/branch, shallow clone\\[-2pt]\scriptsize remove junk, scan, always delete};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm] (tools) at (0,-2.4) {\textbf{Tool manager} \texttt{tools.py}\\[-1pt]\scriptsize downloads Gitleaks + OSV-Scanner\\[-2pt]\scriptsize (SHA-256 verified)};
+  \node[lyr,minimum width=4.5cm,minimum height=1.35cm] (rep) at (5.05,-2.4) {\textbf{Reporting}\\[-1pt]\scriptsize HTML, JSON (schema v1), text\\[-2pt]\scriptsize PR comment + quality gate};
+  \node[lyr,minimum width=14.6cm,minimum height=1.35cm] (eng) at (0,-4.8) {\textbf{Security engine} \texttt{engine/}\\[-1pt]\scriptsize run scanners (failures isolated) $\rightarrow$ two-tier de-duplication $\rightarrow$ sort by severity $\rightarrow$ \texttt{ScanReport} (\texttt{complete} flag)\\[-2pt]\scriptsize common \texttt{Finding} model and \texttt{Severity} scale};
+  \node[lyr,minimum width=4.5cm,minimum height=1.0cm] (s1) at (-5.05,-7.0) {\textbf{Gitleaks scanner}\\[-2pt]\scriptsize secrets};
+  \node[lyr,minimum width=4.5cm,minimum height=1.0cm] (s2) at (0,-7.0) {\textbf{OSV scanner}\\[-2pt]\scriptsize vulnerable dependencies};
+  \node[lyr,minimum width=4.5cm,minimum height=1.0cm] (s3) at (5.05,-7.0) {\textbf{Semgrep scanner}\\[-2pt]\scriptsize insecure code patterns};
+  \node[lyr,minimum width=4.5cm,fill=gray!15] (t1) at (-5.05,-8.7) {Gitleaks (external tool)};
+  \node[lyr,minimum width=4.5cm,fill=gray!15] (t2) at (0,-8.7) {OSV-Scanner (external tool)};
+  \node[lyr,minimum width=4.5cm,fill=gray!15] (t3) at (5.05,-8.7) {Semgrep (external tool)};
+  \draw[flow] (vs) -- (cli.west);
+  \draw[flow] (ci) -- node[right,font=\tiny,align=left,pos=0.4]{} (cli.east);
+  \draw[flow] (cli.south) to[out=-90,in=40] (gh.north east);
+  \draw[flow] (cli) -- (tools);
+  \draw[flow] (cli.south) to[out=-90,in=140] (rep.north west);
+  \draw[flow] (gh.south) -- (gh |- eng.north);
+  \draw[flow] (eng.north -| rep) -- (rep.south);
+  \draw[flow] (eng.south -| s1) -- (s1);
+  \draw[flow] (eng.south -| s2) -- (s2);
+  \draw[flow] (eng.south -| s3) -- (s3);
+  \draw[flow] (s1) -- (t1);
+  \draw[flow] (s2) -- (t2);
+  \draw[flow] (s3) -- (t3);
+  \end{tikzpicture}
+\end{adjustbox}
+\caption{Layered architecture of the final ThreatLens system}\label{fig:1}
+\end{figure}
+
+\section{Project Structure}
+
+The Python code lives in the \texttt{threatlens} package inside \texttt{project a/\allowbreak{}src/\allowbreak{}}; the extension lives in \texttt{vscode-{}\allowbreak{}extension/\allowbreak{}}.
+
+
+\begin{lstlisting}[language={},caption={Folder structure of the final project}]
+project a/
+|-- src/threatlens/
+|   |-- cli.py                 'threatlens' command: scan, branches, install-tools, doctor
+|   |-- __main__.py            allows 'python -m threatlens'
+|   |-- paths.py               per-user home folder ~/.threatlens/ and find_tool()
+|   |-- tools.py               install-tools / doctor (pinned, SHA-256 verified)
+|   |-- engine/                finding.py (Finding, Severity), security_engine.py
+|   |-- scanners/              gitleaks_scanner.py, osv_scanner.py, semgrep_scanner.py
+|   |-- reporting/             report_generator.py (text), html_report.py, json_report.py
+|   `-- github_integration/    client, repos, repo_selector, branches, cloner, cleanup,
+|                              repo_scanner, pipeline, pr_commenter, webhook_server
+|-- tests/                     52 automated tests (pytest)
+`-- test-repo/                 deliberately vulnerable demo project
+vscode-extension/
+|-- src/                       extension.ts, engineRunner.ts, diagnostics.ts,
+|                              treeView.ts, quickFixProvider.ts, types.ts
+`-- package.json               Marketplace manifest (publisher QuantumWizardz, v0.2.0)
+.github/workflows/             threatlens.yml (tests + PR gate), publish.yml (PyPI), mkdocs.yml
+pyproject.toml                 package threatlens-scanner, console script 'threatlens'
+\end{lstlisting}
+
+\section{The Common Finding Model}
+
+Gitleaks, OSV-Scanner and Semgrep each describe problems differently. To combine them, every result is converted into one \texttt{Finding} object (a Python dataclass).
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.520\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Fields of the \texttt{Finding} class}\label{tab:7}\\
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Meaning} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Meaning} \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{tool} & text & Gitleaks, OSV-Scanner or Semgrep \\
+\hline
+\texttt{rule} & text & Rule or vulnerability id, e.g. \texttt{github-{}\allowbreak{}pat}, \texttt{CVE-{}\allowbreak{}2022-{}\allowbreak{}22817} \\
+\hline
+\texttt{category} & text & Secret, Dependency Vulnerability, Code Security, etc. \\
+\hline
+\texttt{severity} & \texttt{Severity} & CRITICAL, HIGH, MEDIUM, LOW or INFO \\
+\hline
+\texttt{file}, \texttt{start\_\allowbreak{}line}, \texttt{end\_\allowbreak{}line}, \texttt{start\_\allowbreak{}column}, \texttt{end\_\allowbreak{}column} & text, integers & Where the problem is (repository-relative path) \\
+\hline
+\texttt{description} & text & What is wrong? \\
+\hline
+\texttt{risk} & text & Why is it dangerous? \\
+\hline
+\texttt{recommendation} & text & How should it be fixed? \\
+\hline
+\texttt{reference} & text & One link to a CVE page or rule documentation \\
+\hline
+\texttt{fingerprint} & text & Unique id used for exact-duplicate removal \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.820\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Severity scale}\label{tab:8}\\
+\hline
+\textbf{Severity} & \textbf{Meaning} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Severity} & \textbf{Meaning} \\
+\hline
+\endhead
+\hline
+\endfoot
+CRITICAL & Production secret exposed, private key, or CVSS score 9.0 or higher \\
+\hline
+HIGH & API key or access token, CVSS 7.0--8.9 \\
+\hline
+MEDIUM & Generic credential pattern, CVSS 4.0--6.9 \\
+\hline
+LOW & Informational code smell, CVSS below 4.0 \\
+\hline
+INFO & Best-practice suggestion with no immediate risk \\
+\end{longtable}
+}
+
+\section{Scanner Wrappers}
+
+Each wrapper has one public method, \texttt{scan(repo\_\allowbreak{}path)}, which returns a list of \texttt{Finding} objects. Because the engine only needs this method, a new scanner can be added without changing the engine. Each wrapper also writes its own plain-language \emph{description}, \emph{risk} and \emph{recommendation} text, so the report reads the same whichever tool produced a finding.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.130\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.300\linewidth-2\tabcolsep-1.250\arrayrulewidth\relax}|}
+\caption{The three scanner wrappers}\label{tab:9}\\
+\hline
+\textbf{Wrapper} & \textbf{Detects} & \textbf{Command used} & \textbf{Severity rule} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Wrapper} & \textbf{Detects} & \textbf{Command used} & \textbf{Severity rule} \\
+\hline
+\endhead
+\hline
+\endfoot
+Gitleaks & Hardcoded secrets & \texttt{gitleaks detect -{}\allowbreak{}-{}\allowbreak{}source \textless{}path\textgreater{} -{}\allowbreak{}-{}\allowbreak{}report-{}\allowbreak{}format json -{}\allowbreak{}-{}\allowbreak{}report-{}\allowbreak{}path \textless{}file\textgreater{} -{}\allowbreak{}-{}\allowbreak{}exit-{}\allowbreak{}code 3}; \texttt{-{}\allowbreak{}-{}\allowbreak{}no-{}\allowbreak{}git} for folders without \texttt{.\allowbreak{}git} and for temporary GitHub clones & Lookup by rule id: private keys CRITICAL; specific tokens (GitHub, AWS, Slack, Stripe, \ldots{}) HIGH; generic passwords and keys MEDIUM \\
+\hline
+OSV-Scanner & Dependencies with known vulnerabilities & \texttt{osv-{}\allowbreak{}scanner scan -{}\allowbreak{}-{}\allowbreak{}format json -{}\allowbreak{}-{}\allowbreak{}recursive \textless{}path\textgreater{}} & CVSS: 9.0+ CRITICAL, 7.0+ HIGH, 4.0+ MEDIUM, otherwise LOW \\
+\hline
+Semgrep & Insecure code patterns & \texttt{semgrep scan -{}\allowbreak{}-{}\allowbreak{}config auto -{}\allowbreak{}-{}\allowbreak{}json -{}\allowbreak{}-{}\allowbreak{}quiet -{}\allowbreak{}-{}\allowbreak{}no-{}\allowbreak{}git-{}\allowbreak{}ignore \textless{}path\textgreater{}} & ERROR $\rightarrow$ HIGH, WARNING $\rightarrow$ MEDIUM, INFO $\rightarrow$ LOW, NOTE $\rightarrow$ INFO \\
+\end{longtable}
+}
+
+Exit codes need care. OSV-Scanner and Semgrep return 1 when they \emph{find} something, which is not an error. Gitleaks, however, uses exit code 1 both for ``leaks found'' and for a crash. The final version asks Gitleaks to use exit code 3 for leaks (\texttt{-{}\allowbreak{}-{}\allowbreak{}exit-{}\allowbreak{}code 3}), so exit code 1 always means a real failure, and a crash can no longer be mistaken for a clean result.
+
+
+\section{SecurityEngine}
+
+The \texttt{SecurityEngine} is the central coordinator. Callers only need the engine, not knowledge of which scanners exist or how they work.
+
+
+\begin{enumerate}
+  \item \textbf{Register} scanners with \texttt{add\_\allowbreak{}scanner(name, scanner)}; the engine checks that the object has a \texttt{scan} method (a \texttt{Scanner} protocol).
+  \item \textbf{Run} every scanner. Each run is wrapped in \texttt{try/\allowbreak{}except}, so a scanner that crashes is recorded as failed with its error message, and the others continue.
+  \item \textbf{Collect} the findings of all successful scanners.
+  \item \textbf{Tier 1 de-duplication:} exact duplicates are removed by \texttt{fingerprint}; the first occurrence is kept.
+  \item \textbf{Tier 2 consolidation:} findings from different rules or tools on the same file, line and category are merged into one entry that keeps the highest severity, one clickable reference and the combined advice.
+  \item \textbf{Sort} by severity (CRITICAL first), then by file and line.
+  \item \textbf{Return} a \texttt{ScanReport} with the findings, the per-scanner results, totals per severity and the list of failed scanners. A report with any failed scanner is marked \emph{incomplete}.
+\end{enumerate}
+
+\section{Reporting}
+
+\begin{itemize}
+  \item \textbf{HTML report (default):} one self-contained page with a summary table and, for each finding, the sections \emph{What is wrong}, \emph{Why it matters}, \emph{How to fix} and \emph{Reference}. All values from the scanned repository are HTML-escaped. If a scanner failed, the page says the scan is incomplete instead of ``No security issues found''.
+  \item \textbf{JSON report (\texttt{-{}\allowbreak{}-{}\allowbreak{}json}):} one JSON object with \texttt{schema\_\allowbreak{}version}, \texttt{status}, \texttt{summary}, \texttt{total}, the status of each scanner, a \texttt{complete} flag and the findings with repository-relative paths. It is the contract used by the extension and the PR gate (Appendix~\ref{app:A}).
+  \item \textbf{Text report (\texttt{-{}\allowbreak{}-{}\allowbreak{}text}):} the full report in the terminal.
+  \item \textbf{Pull-request comment:} a Markdown summary with a gate banner, a severity table, up to 50 findings (with ``\ldots{}and N more'') and the scanner status. Cell contents are escaped so a message containing \texttt{\textbar{}} cannot break the table, and the comment is kept under GitHub's 65,536-character limit.
+\end{itemize}
+
+\section{GitHub Integration}
+
+The whole GitHub scan is one function, \texttt{scan\_\allowbreak{}github\_\allowbreak{}repo(repo, branch)}. It never asks questions and never prints, so the webhook server and the CLI can both call it.
+
+
+\begin{enumerate}
+  \item \textbf{Log in} (\texttt{client.\allowbreak{}py}): a fine-grained personal access token from \texttt{GITHUB\_\allowbreak{}TOKEN} or \texttt{.\allowbreak{}env}; one cheap API call proves it works. The VS Code extension can use the developer's VS Code GitHub sign-in instead.
+  \item \textbf{Select the repository} (\texttt{repo\_\allowbreak{}selector.\allowbreak{}py}): accepts \texttt{owner/\allowbreak{}repo} or common GitHub URLs, checks the name, and refuses empty repositories and those above 500 MB.
+  \item \textbf{Select the branch} (\texttt{branches.\allowbreak{}py}): lists branches with the default branch first; shows a numbered menu in interactive use. \texttt{threatlens branches owner/\allowbreak{}repo} lists them directly.
+  \item \textbf{Clone} (\texttt{cloner.\allowbreak{}py}): \texttt{git clone -{}\allowbreak{}-{}\allowbreak{}depth 1 -{}\allowbreak{}-{}\allowbreak{}single-{}\allowbreak{}branch} into a unique folder under \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}tmp\_\allowbreak{}repos/\allowbreak{}}; the token travels in an HTTP header through environment variables, and the exact commit id is recorded.
+  \item \textbf{Remove junk} (\texttt{repo\_\allowbreak{}scanner.\allowbreak{}py}): \texttt{node\_\allowbreak{}modules}, \texttt{site-{}\allowbreak{}packages}, caches and virtual environments (detected by \texttt{pyvenv.\allowbreak{}cfg}) are deleted from the copy, so the scan looks only at the project's own code.
+  \item \textbf{Scan} with the unchanged engine; paths become repository-relative.
+  \item \textbf{Always delete the clone} (\texttt{cleanup.\allowbreak{}py}): the clone lives in a \texttt{with} block, so it is deleted on success, error and Ctrl+C. Clones left by a hard shutdown are swept on the next run, but only folders that match ThreatLens's own naming pattern and are empty or contain \texttt{.\allowbreak{}git}.
+\end{enumerate}
+
+\section{VS Code Extension}
+
+\begin{itemize}
+  \item \textbf{Finding the CLI:} the extension looks for the \texttt{threatlens} command in a workspace virtual environment (trusted workspaces only), then on \texttt{PATH}, then in the usual pip and pipx folders. Settings \texttt{threatlens.\allowbreak{}executablePath} and \texttt{threatlens.\allowbreak{}pythonPath} override this.
+  \item \textbf{Showing results:} \texttt{diagnostics.\allowbreak{}ts} underlines each finding on its exact line in the Problems panel; \texttt{treeView.\allowbreak{}ts} builds a sidebar grouped by severity; \texttt{quickFixProvider.\allowbreak{}ts} offers a lightbulb action that explains the risk and copies the recommended fix.
+  \item \textbf{Commands:} Scan Workspace, Scan Remote GitHub Repository, Install Scanners, Check Setup, Clear Findings and Show Output Logs.
+  \item \textbf{Honest status:} the status bar shows \emph{Clean} only when every scanner ran; otherwise it shows \emph{Incomplete} and names the failed scanner. If the CLI is missing or outdated, the extension says so and offers the install command.
+  \item \textbf{Scan on save:} optional; saves are batched for 1.5 seconds and only one scan runs at a time.
+  \item \textbf{Restricted mode:} in untrusted workspaces the extension never executes anything from inside the workspace, so a malicious repository cannot plant a fake \texttt{threatlens} binary in its own virtual environment.
+\end{itemize}
+
+\section{Pull-request Quality Gate and Webhook Server}
+
+The GitHub Actions workflow \texttt{threatlens.\allowbreak{}yml} has two jobs. The \textbf{Tests \& package build} job runs the test suite on Windows, macOS and Linux and builds and checks the package. The \textbf{security-scan} job runs on every pull request and every push to \texttt{master}:
+
+
+\begin{enumerate}
+  \item install ThreatLens with \texttt{pip install .\allowbreak{}} and the scanners with \texttt{threatlens install-{}\allowbreak{}tools}, then verify them with \texttt{threatlens doctor};
+  \item remove the deliberately vulnerable \texttt{test-{}\allowbreak{}repo/\allowbreak{}} from the CI checkout, and scan the repository with \texttt{threatlens .\allowbreak{} -{}\allowbreak{}-{}\allowbreak{}json};
+  \item upload the reports as workflow artifacts;
+  \item run \texttt{pr\_\allowbreak{}commenter}, which posts or updates the sticky comment on a pull request and fails the job if the threshold is reached or the scan is incomplete.
+\end{enumerate}
+
+The optional \textbf{webhook server} offers the same behaviour without GitHub Actions. It rejects requests without a valid \texttt{X-{}\allowbreak{}Hub-{}\allowbreak{}Signature-{}\allowbreak{}256} (unsigned requests are accepted only when \texttt{THREATLENS\_\allowbreak{}ALLOW\_\allowbreak{}UNSIGNED=1} is set for local testing), answers \emph{202 Accepted} immediately, scans in a background thread, and comments on the original pull request even when the code comes from a fork.
+
+
+\section{Packaging and Distribution}
+
+\begin{itemize}
+  \item \textbf{Package:} \texttt{threatlens-{}\allowbreak{}scanner} (hatchling), console script \texttt{threatlens}, Python 3.10+; dependencies PyGithub, python-dotenv and Semgrep; Flask only in the optional \texttt{webhook} extra.
+  \item \textbf{Home folder:} \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}} (override with \texttt{THREATLENS\_\allowbreak{}HOME}) holds \texttt{bin/\allowbreak{}}, \texttt{reports/\allowbreak{}}, \texttt{tmp\_\allowbreak{}repos/\allowbreak{}} and \texttt{.\allowbreak{}env}.
+  \item \textbf{Tool manager:} \texttt{install-{}\allowbreak{}tools} detects the operating system and CPU, downloads Gitleaks 8.18.4 and OSV-Scanner 2.7.0 from their official releases and refuses any file whose SHA-256 hash does not match the value written in the code. \texttt{doctor} (also with \texttt{-{}\allowbreak{}-{}\allowbreak{}json}) reports versions and paths.
+  \item \textbf{Release:} the extension is published on the Visual Studio Marketplace under the team's \texttt{QuantumWizardz} publisher. Until the first PyPI upload, the CLI is installed from the tagged release \texttt{cli-{}\allowbreak{}v0.\allowbreak{}1.\allowbreak{}0} on GitHub; the PyPI workflow uses Trusted Publishing, so no API token is stored in the repository.
+\end{itemize}
+
+\section{Security Decisions Built into the Design}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.360\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.640\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Security-related design decisions}\label{tab:10}\\
+\hline
+\textbf{Decision} & \textbf{Reason} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Decision} & \textbf{Reason} \\
+\hline
+\endhead
+\hline
+\endfoot
+Redact secrets (keep at most 4 characters, e.g. \texttt{ghp\_\allowbreak{}***}) & A security tool must not become a new place where secrets leak. \\
+\hline
+Token sent in an HTTP header through environment variables & The token never appears in the clone URL, \texttt{.\allowbreak{}git/\allowbreak{}config} or the command line, and error messages mask it. \\
+\hline
+Delete only ThreatLens's own clone folders & A wrong path can never delete the user's files: \texttt{remove\_\allowbreak{}tree} refuses paths outside the clone folder, and the stale-clone sweep only touches folders with ThreatLens's exact naming pattern. \\
+\hline
+Fail closed & A scanner that did not run might have found something, so a partial scan is never reported as clean: exit code 2, \emph{Incomplete} in the extension, a failed PR gate. \\
+\hline
+Verify downloaded binaries & \texttt{install-{}\allowbreak{}tools} downloads programs that are then executed; pinned versions and SHA-256 checks reject tampered or corrupted files. \\
+\hline
+Signed webhooks only & Without signature checks anyone could trigger scans and PR comments on the server. \\
+\hline
+Restricted mode in untrusted workspaces & Opening a repository in VS Code must not run code from that repository. \\
+\hline
+Suggest fixes, never apply them & Automatic changes could break working code; a person decides. \\
+\hline
+Escape all scanned values & A file named like a script tag must not run in a browser, and a message with \texttt{\textbar{}} must not break the PR comment. \\
+\end{longtable}
+}
+
+\chapter{UML Diagrams}\label{ch:6}
+
+This section models the final system with the UML diagrams taught in the course: the use case diagram with use case templates, class diagrams, a sequence diagram, an activity diagram, a component diagram and a deployment diagram. The use case, component and deployment diagrams were redrawn for the final system; the class, sequence and activity diagrams describe the engine and GitHub flow, which did not change in structure after the prototype.
+
+
+\section{Use Case Diagram}
+
+\textbf{Actors.} The \emph{Developer} is the primary actor. \emph{GitHub}, \emph{GitHub Actions} (the CI runner that starts the pull-request gate) and the \emph{Scanner tools} are external systems outside the system boundary. UC9--UC12 are new since the prototype.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.100\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.260\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.640\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Use cases of the final system}\label{tab:11}\\
+\hline
+\textbf{ID} & \textbf{Use case} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Use case} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+UC1 & Scan Local Folder & Scan a folder with all three scanners and produce a report. \\
+\hline
+UC2 & Scan GitHub Repository & Scan one branch of a GitHub repository in a temporary clone. \\
+\hline
+UC3 & Run Security Scanners & Run the three scanners, de-duplicate and sort (included by UC1, UC5, UC9, UC10). \\
+\hline
+UC4 & Authenticate with GitHub & Log in with the access token and check that it works. \\
+\hline
+UC5 & Clone Repository & Take a temporary shallow clone, remove junk folders, delete the clone afterwards. \\
+\hline
+UC6 & List Branches & Show the branches of a repository. \\
+\hline
+UC7 & Select Branch & Let the user choose a branch when none was given (extends UC2). \\
+\hline
+UC8 & View Security Report & Read the report as HTML, JSON or text. \\
+\hline
+UC9 & Scan in VS Code & Scan the open workspace from the editor and see findings in the Problems panel and sidebar. \\
+\hline
+UC10 & Gate Pull Request & Scan a pull request in CI, post or update the sticky comment and pass or fail the check. \\
+\hline
+UC11 & Install Scanners & Download Gitleaks and OSV-Scanner with checksum verification. \\
+\hline
+UC12 & Check Setup & Show the CLI version and which scanners were found. \\
+\end{longtable}
+}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[sysbox] (2.4,0.3) rectangle (14.4,13.4);
+  \node[anchor=north west,font=\footnotesize\bfseries] at (2.55,13.35) {ThreatLens (final system)};
+
+  \stickman{0.8}{6.6}{dev}{Developer}
+  \stickman{16.3}{11.8}{tools}{Scanner tools\\(Gitleaks, OSV-Scanner,\\Semgrep)}
+  \stickman{16.3}{8.0}{act}{GitHub Actions\\(CI runner)}
+  \stickman{16.3}{3.6}{gh}{GitHub\\(external system)}
+
+  \node[uc] (A) at (4.4,12.2) {UC1\\Scan Local Folder};
+  \node[uc] (W) at (4.4,10.1) {UC9\\Scan in VS Code};
+  \node[uc] (B) at (4.4,7.9)  {UC2\\Scan GitHub Repository};
+  \node[uc] (I) at (4.4,5.7)  {UC11\\Install Scanners};
+  \node[uc] (D) at (4.4,3.6)  {UC12\\Check Setup};
+  \node[uc] (V) at (4.4,1.5)  {UC8\\View Security Report};
+
+  \node[uc] (E) at (8.6,12.2) {UC3\\Run Security Scanners};
+  \node[uc] (P) at (12.5,9.9) {UC10\\Gate Pull Request};
+  \node[uc] (G) at (8.6,7.9)  {UC5\\Clone Repository};
+  \node[uc] (H) at (8.6,5.5)  {UC7\\Select Branch};
+  \node[uc] (C) at (8.6,2.6)  {UC6\\List Branches};
+  \node[uc] (F) at (12.5,4.6) {UC4\\Authenticate with GitHub};
+
+  \draw (dev) -- (A.west);
+  \draw (dev) -- (W.west);
+  \draw (dev) -- (B.west);
+  \draw (dev) -- (I.west);
+  \draw (dev) -- (D.west);
+  \draw (dev) -- (V.west);
+  \draw (tools) -- (E.east);
+  \draw (act) -- (P.east);
+  \draw (gh) -- (F.east);
+  \draw (gh) -- (C.east);
+
+  \draw[dep] (A) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (E);
+  \draw[dep] (W) -- node[pos=0.5,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (E);
+  \draw[dep] (B) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (G);
+  \draw[dep] (G) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (E);
+  \draw[dep] (G) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (F);
+  \draw[dep] (C) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (F);
+  \draw[dep] (H) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft extends\guillemotright} (B);
+  \draw[dep] (P) -- node[midway,fill=white,inner sep=1pt,font=\tiny] {\guillemotleft includes\guillemotright} (E);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Use case diagram of the final ThreatLens system}\label{fig:2}
+\end{figure}
+
+\section{Use Case Templates}
+
+Typical flow notation: AA = actor action, SR = system response. UC1 and UC2 are carried over from the prototype with the final commands; UC9 and UC10 are new.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.270\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.730\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Use case template: UC1 Scan Local Folder}\label{tab:12}\\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{1. Use Case Title} & Scan Local Folder \\
+\hline
+\textbf{2. Abbreviated Title} & Local Scan \\
+\hline
+\textbf{3. Use Case Id} & UC1 \\
+\hline
+\textbf{4. Actors} & Developer (primary); Scanner tools (external systems) \\
+\hline
+\textbf{5. Description} & The developer scans a folder on their own computer. ThreatLens runs all three scanners and gives one report with plain-language explanations. \\
+\hline
+\textbf{5.1 Pre-conditions} & The folder exists. ThreatLens is installed and the scanners are available (\texttt{threatlens doctor}). \\
+\hline
+\textbf{5.2 Task Sequence} & 1. (AA) The developer runs \texttt{threatlens .\allowbreak{}/\allowbreak{}folder}.\newline 2. (SR) The system checks that the folder exists.\newline 3. (SR) The system runs Gitleaks, OSV-Scanner and Semgrep.\newline 4. (SR) The system de-duplicates the findings and sorts them by severity.\newline 5. (SR) The system writes the HTML report, opens it and prints a short summary.\newline 6. (AA) The developer reads the report and fixes the problems. \\
+\hline
+\textbf{5.3 Alternate flow} & 5a. With \texttt{-{}\allowbreak{}-{}\allowbreak{}json} the system prints one JSON object; with \texttt{-{}\allowbreak{}-{}\allowbreak{}text} the full text report; with \texttt{-{}\allowbreak{}-{}\allowbreak{}no-{}\allowbreak{}open} the browser is not opened. \\
+\hline
+\textbf{5.4 Exceptional flow} & 2a. The folder does not exist: error, exit code 2.\newline 3a. A scanner fails or is missing: the others still run, the report says the scan is incomplete, exit code 2 unless HIGH/CRITICAL issues were found. \\
+\hline
+\textbf{5.5 Post-conditions} & A report is available; the code is unchanged; exit code 0, 1 or 2. \\
+\hline
+\textbf{6. Modification History} & 13-Oct-2026 (prototype); updated December 2026 \\
+\hline
+\textbf{7. Author} & ThreatLens team, Group 3C52 \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.270\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.730\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Use case template: UC2 Scan GitHub Repository}\label{tab:13}\\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{1. Use Case Title} & Scan GitHub Repository \\
+\hline
+\textbf{2. Abbreviated Title} & GitHub Scan \\
+\hline
+\textbf{3. Use Case Id} & UC2 \\
+\hline
+\textbf{4. Actors} & Developer (primary); GitHub and Scanner tools (external systems) \\
+\hline
+\textbf{5. Description} & The developer scans one branch of a GitHub repository without downloading it manually. ThreatLens clones it temporarily, scans it, deletes the clone and reports the findings. \\
+\hline
+\textbf{5.1 Pre-conditions} & A valid token is in \texttt{GITHUB\_\allowbreak{}TOKEN} or \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}.\allowbreak{}env} (or, in VS Code, the developer is signed in to GitHub). \texttt{git} and the scanners are installed. \\
+\hline
+\textbf{5.2 Task Sequence} & 1. (AA) The developer runs \texttt{threatlens -{}\allowbreak{}-{}\allowbreak{}github owner/\allowbreak{}repo}.\newline 2. (SR) The system logs in and shows the user name.\newline 3. (SR) The system checks the repository exists, is not empty and is not above 500 MB.\newline 4. (SR) The system lists the branches and asks which one to scan.\newline 5. (AA) The developer chooses a branch or presses Enter for the default.\newline 6. (SR) The system makes a shallow clone and records the commit id.\newline 7. (SR) The system removes junk folders from the copy.\newline 8. (SR) The system scans, de-duplicates, sorts and makes paths relative.\newline 9. (SR) The system deletes the clone.\newline 10. (SR) The system writes the report with repository, branch and commit. \\
+\hline
+\textbf{5.3 Alternate flow} & 4a. With \texttt{-{}\allowbreak{}-{}\allowbreak{}branch name}, \texttt{-{}\allowbreak{}-{}\allowbreak{}json} or a non-interactive run, no question is asked. \\
+\hline
+\textbf{5.4 Exceptional flow} & 2a. Token missing, wrong or revoked: error, exit code 2.\newline 3a. Repository not found, no access, empty or too large: error, exit code 2.\newline 6a. Branch missing, \texttt{git} missing or clone slower than 5 minutes: error, exit code 2.\newline 8a. A scanner fails: the scan is marked incomplete.\newline *. On Ctrl+C the clone is still deleted. \\
+\hline
+\textbf{5.5 Post-conditions} & A report is available; the clone is deleted; the repository on GitHub is unchanged. \\
+\hline
+\textbf{6. Modification History} & 13-Oct-2026 (prototype); updated December 2026 \\
+\hline
+\textbf{7. Author} & ThreatLens team, Group 3C52 \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.270\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.730\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Use case template: UC9 Scan in VS Code}\label{tab:14}\\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{1. Use Case Title} & Scan in VS Code \\
+\hline
+\textbf{2. Abbreviated Title} & Editor Scan \\
+\hline
+\textbf{3. Use Case Id} & UC9 \\
+\hline
+\textbf{4. Actors} & Developer (primary); Scanner tools (external systems) \\
+\hline
+\textbf{5. Description} & The developer scans the open workspace from inside VS Code and sees each finding on its line, without leaving the editor. \\
+\hline
+\textbf{5.1 Pre-conditions} & The ThreatLens extension is installed from the Marketplace; the \texttt{threatlens} command and the scanners are installed. \\
+\hline
+\textbf{5.2 Task Sequence} & 1. (AA) The developer clicks the ThreatLens shield in the status bar, or runs \emph{ThreatLens: Scan Workspace}.\newline 2. (SR) The extension finds the \texttt{threatlens} command and runs it on the workspace with \texttt{-{}\allowbreak{}-{}\allowbreak{}json}.\newline 3. (SR) The CLI runs the three scanners (UC3) and prints the JSON report.\newline 4. (SR) The extension shows each finding in the Problems panel and in the sidebar, grouped by severity, and updates the status bar.\newline 5. (AA) The developer clicks a finding to jump to the code and uses the lightbulb quick fix to read the risk and copy the fix. \\
+\hline
+\textbf{5.3 Alternate flow} & 1a. With \emph{autoScanOnSave} enabled, saving files starts the scan after 1.5 seconds; a save during a scan queues one follow-up scan. \\
+\hline
+\textbf{5.4 Exceptional flow} & 2a. The CLI is not installed or outdated: the status bar shows \emph{Not installed} and a message offers the install command.\newline 3a. A scanner fails: the status bar shows \emph{Incomplete} and names the scanner.\newline *. In an untrusted workspace, nothing inside the workspace is executed. \\
+\hline
+\textbf{5.5 Post-conditions} & Findings are shown in the editor; the code is unchanged. \\
+\hline
+\textbf{6. Modification History} & December 2026 \\
+\hline
+\textbf{7. Author} & ThreatLens team, Group 3C52 \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.270\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.730\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Use case template: UC10 Gate Pull Request}\label{tab:15}\\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{1. Use Case Title} & Gate Pull Request \\
+\hline
+\textbf{2. Abbreviated Title} & PR Gate \\
+\hline
+\textbf{3. Use Case Id} & UC10 \\
+\hline
+\textbf{4. Actors} & GitHub Actions (primary, starts the run); Scanner tools and GitHub (external systems) \\
+\hline
+\textbf{5. Description} & Every pull request is scanned automatically; the result is posted as one comment that is updated on every new commit, and the check fails when serious issues are found. \\
+\hline
+\textbf{5.1 Pre-conditions} & The repository contains \texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}threatlens.\allowbreak{}yml}; the workflow has permission to write pull-request comments. \\
+\hline
+\textbf{5.2 Task Sequence} & 1. (AA) A developer opens or updates a pull request.\newline 2. (SR) GitHub Actions starts the security-scan job on a fresh runner.\newline 3. (SR) The job installs ThreatLens and the scanners and checks them with \texttt{threatlens doctor}.\newline 4. (SR) The job scans the repository with \texttt{threatlens .\allowbreak{} -{}\allowbreak{}-{}\allowbreak{}json} and uploads the reports.\newline 5. (SR) \texttt{pr\_\allowbreak{}commenter} builds the Markdown summary and updates the existing ThreatLens comment, or creates it.\newline 6. (SR) The gate compares the findings with the threshold (HIGH by default) and passes or fails the check. \\
+\hline
+\textbf{5.3 Alternate flow} & 1a. A push to \texttt{master} runs the same scan without a comment.\newline 6a. A maintainer can run the workflow manually with another threshold (CRITICAL, MEDIUM, LOW or NONE). \\
+\hline
+\textbf{5.4 Exceptional flow} & 4a. ThreatLens crashes or a scanner fails: the comment says the scan is incomplete and the gate fails (fail closed).\newline 5a. The comment would exceed GitHub's size limit: only the first 50 findings are listed, with ``\ldots{}and N more''. \\
+\hline
+\textbf{5.5 Post-conditions} & The pull request shows one up-to-date ThreatLens comment and a passed or failed check. \\
+\hline
+\textbf{6. Modification History} & December 2026 \\
+\hline
+\textbf{7. Author} & ThreatLens team, Group 3C52 \\
+\end{longtable}
+}
+
+\section{Class Diagrams}
+
+Figure~\ref{fig:3} shows the core of the engine. \texttt{SecurityEngine} is made of one or more scanners that follow the \texttt{Scanner} interface, which the three wrappers realise. The engine produces a \texttt{ScanReport}, composed of \texttt{Finding} and \texttt{ScannerResult} objects; each \texttt{Finding} has a \texttt{Severity}.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cls3/.style={cls,text width=3.2cm}]
+  \node[cls] (Eng) at (2.3,0) {\cname{SecurityEngine}
+    \nodepart{second}-repo\_path: str\\-\_scanners: list[(str, Scanner)]
+    \nodepart{third}+add\_scanner(name, scanner)\\+scan(): ScanReport\\-\_run\_scanner(name, scanner)\\-\_deduplicate(findings)\\-\_sort\_by\_severity(findings)};
+
+  \node[cls3] (Sc) at (11.2,0) {\cstereo{interface}{Scanner}
+    \nodepart{second}\ 
+    \nodepart{third}+scan(repo\_path: str):\\\ \ list[Finding]};
+
+  \node[cls3] (Gl) at (7.4,-3.9) {\cname{GitleaksScanner}
+    \nodepart{second}-gitleaks\_cmd: str
+    \nodepart{third}+scan(repo\_path): list[Finding]};
+  \node[cls3] (Os) at (11.2,-3.9) {\cname{OsvScanner}
+    \nodepart{second}-osv\_cmd: str
+    \nodepart{third}+scan(repo\_path): list[Finding]};
+  \node[cls3] (Se) at (15.0,-3.9) {\cname{SemgrepScanner}
+    \nodepart{second}-semgrep\_cmd: str\\-config: str
+    \nodepart{third}+scan(repo\_path): list[Finding]};
+
+  \node[cls,text width=4.6cm] (Rep) at (2.4,-6.1) {\cname{ScanReport}
+    \nodepart{second}+repo\_path: str\\+findings: list[Finding]\\+scanner\_results: list[ScannerResult]
+    \nodepart{third}+total: int\\+summary: dict\\+failed\_scanners: list\\+has\_severity(severity): bool};
+
+  \node[cls3] (SR) at (2.3,-11.4) {\cname{ScannerResult}
+    \nodepart{second}+scanner\_name: str\\+success: bool\\+findings: list[Finding]\\+error: str
+    \nodepart{third}\ };
+
+  \node[cls,text width=4.4cm] (Fi) at (9.6,-10.4) {\cname{Finding}
+    \nodepart{second}+tool, rule, category: str\\+severity: Severity\\+file: str\\+start\_line, end\_line: int\\+description, risk: str\\+recommendation: str\\+reference, fingerprint: str
+    \nodepart{third}+to\_dict(): dict};
+
+  \node[cls3] (Sv) at (15.4,-10.4) {\cstereo{enumeration}{Severity}
+    \nodepart{second}CRITICAL\\HIGH\\MEDIUM\\LOW\\INFO
+    \nodepart{third}\ };
+
+  % relationships
+  \draw[aggr] (Eng.east) -- node[above,font=\tiny,pos=0.8] {1..*} (Sc.west);
+  \draw[real] (Gl.north) -- ++(0,0.8) -| (Sc.south);
+  \draw[real] (Os.north) -- (Sc.south);
+  \draw[real] (Se.north) -- ++(0,0.8) -| (Sc.south);
+  \draw[dep] (Eng.south) -- node[right,font=\tiny] {\guillemotleft creates\guillemotright} (Rep.north);
+  \draw[comp] (Rep.south) -- node[right,font=\tiny,pos=0.8] {0..*} (SR.north);
+  \draw[comp] (Rep.east) -| node[above,font=\tiny,pos=0.25] {0..*} (Fi.north);
+  \draw[assoc] (SR.east) -- node[above,font=\tiny] {0..*} (Fi.west);
+  \draw[assoc] (Fi.east) -- node[above,font=\tiny] {severity} (Sv.west);
+  \draw[dep] (Os.south) -- node[right,font=\tiny,pos=0.5] {\guillemotleft returns\guillemotright} (Os.south |- Fi.north);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Class diagram: scanners, engine, report and finding}\label{fig:3}
+\end{figure}
+
+Figure~\ref{fig:4} shows the data classes of the GitHub integration. Its functions are grouped in modules (shown as «module»): \texttt{client}, \texttt{repo\_\allowbreak{}selector}, \texttt{branches}, \texttt{cloner}, \texttt{cleanup}, \texttt{repo\_\allowbreak{}scanner} and \texttt{pipeline}. In the final version these modules live in the \texttt{threatlens.\allowbreak{}github\_\allowbreak{}integration} package, alongside \texttt{pr\_\allowbreak{}commenter} and \texttt{webhook\_\allowbreak{}server}, which use \texttt{pipeline} and the JSON report.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cls3/.style={cls,text width=3.6cm}]
+  \node[cls,text width=6.6cm] (Mod) at (3.6,0) {\cstereo{module}{github\_integration}
+    \nodepart{second}client: get\_github\_client(), verify\_connection()\\repo\_selector: select\_repo()\\branches: list\_branches(), prompt\_for\_branch()\\cloner: clone\_repo()\\cleanup: temporary\_clone(), remove\_tree(), cleanup\_stale\_clones()\\repo\_scanner: remove\_junk\_dirs(), scan\_cloned\_repo()
+    \nodepart{third}pipeline: +scan\_github\_repo(repo, branch, gh, token): GitHubScanResult};
+
+  \node[cls3] (Gs) at (12.0,0.6) {\cname{GitHubScanResult}
+    \nodepart{second}+repo: RepoInfo\\+branch: str\\+commit\_sha: str\\+report: ScanReport\\+skipped\_dirs: list[str]
+    \nodepart{third}+short\_sha: str};
+
+  \node[cls3] (Ri) at (17.0,3.6) {\cname{RepoInfo}
+    \nodepart{second}+full\_name: str\\+private: bool\\+default\_branch: str\\+size\_kb: int\\+language: str\\+clone\_url: str
+    \nodepart{third}+from\_github(repo): RepoInfo};
+
+  \node[cls3] (Sr) at (17.0,-2.4) {\cstereo{from engine}{ScanReport}
+    \nodepart{second}\ 
+    \nodepart{third}\ };
+
+  \node[cls3] (Cr) at (12.0,-4.6) {\cname{ClonedRepo}
+    \nodepart{second}+full\_name: str\\+path: Path\\+ref: str\\+commit\_sha: str
+    \nodepart{third}\ };
+
+  \draw[dep] (Mod.east) -- node[above,font=\tiny] {\guillemotleft creates\guillemotright} (Gs.west);
+  \draw[comp] (Gs.east) -- node[above,font=\tiny,pos=0.3,sloped] {1} (Ri.west);
+  \draw[assoc] (Gs.east) -- node[below,font=\tiny,pos=0.3,sloped] {1} (Sr.west);
+  \draw[dep] (Mod.south east) |- node[above,font=\tiny,pos=0.75] {\guillemotleft uses\guillemotright} (Cr.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Class diagram: GitHub integration}\label{fig:4}
+\end{figure}
+
+\section{Sequence Diagram}
+
+Figure~\ref{fig:5} shows the objects and messages for scanning a GitHub repository (UC2). Solid arrows are calls, dashed arrows are returns; the branch question is asked only in interactive use. The webhook server follows the same sequence from \texttt{scan\_\allowbreak{}github\_\allowbreak{}repo()} onwards.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \newcommand{\selfmsg}[3]{\draw[msg] (#1+0.1,#2) -- ++(0.6,0) -- ++(0,-0.4) -- (#1+0.1,#2-0.4); \node[font=\tiny,anchor=west] at (#1+0.75,#2-0.2) {#3};}
+  % object boxes and lifelines
+  \foreach \n/\x/\l in {dev/0/Developer, cli/3/{:CLI\\(threatlens.py)}, gh/6/{:GitHub\\(API / remote)}, pl/9/{:Pipeline\\(pipeline.py)}, en/12/{:SecurityEngine}, sc/15/{:Scanners\\(Gitleaks, OSV,\\Semgrep)}} {
+    \node[draw,align=center,font=\scriptsize,minimum width=2.2cm,minimum height=0.9cm,fill=white] (\n) at (\x,0) {\l};
+    \draw[dashed] (\x,-0.55) -- (\x,-16.2);
+  }
+  % activation bars
+  \foreach \x/\a/\b in {0/-1.0/-1.5, 0/-3.2/-4.3, 0/-14.9/-15.3, 3/-1.0/-15.2, 6/-1.8/-2.8, 6/-5.5/-6.4, 6/-6.9/-7.9, 9/-4.7/-13.9, 12/-9.1/-12.3, 15/-9.9/-10.9} {
+    \draw[fill=white] (\x-0.1,\a) rectangle (\x+0.1,\b);
+  }
+  % messages
+  \draw[msg] (0.1,-1.2) -- node[above,font=\tiny] {1: run {-}{-}github owner/repo} (2.9,-1.2);
+  \draw[msg] (3.1,-2.0) -- node[above,font=\tiny] {2: verify token} (5.9,-2.0);
+  \draw[ret] (5.9,-2.7) -- node[above,font=\tiny] {3: user name} (3.1,-2.7);
+  \draw[ret] (2.9,-3.4) -- node[above,font=\tiny] {4: which branch?} (0.1,-3.4);
+  \draw[msg] (0.1,-4.1) -- node[above,font=\tiny] {5: branch} (2.9,-4.1);
+  \draw[msg] (3.1,-4.9) -- node[above,font=\tiny] {6: scan\_github\_repo(repo, branch)} (8.9,-4.9);
+  \draw[msg] (9.1,-5.7) -- node[above,font=\tiny] {7: select\_repo} (5.9,-5.7);
+  \draw[ret] (5.9,-6.3) -- node[above,font=\tiny] {8: repo info} (9.1,-6.3);
+  \draw[msg] (9.1,-7.1) -- node[above,font=\tiny] {9: git clone {-}{-}depth 1} (5.9,-7.1);
+  \draw[ret] (5.9,-7.7) -- node[above,font=\tiny] {10: snapshot, commit id} (9.1,-7.7);
+  \selfmsg{9}{-8.4}{11: remove junk folders}
+  \draw[msg] (9.1,-9.3) -- node[above,font=\tiny] {12: scan()} (11.9,-9.3);
+  \draw[msg] (12.1,-10.1) -- node[above,font=\tiny] {13: scan(repo\_path)} (14.9,-10.1);
+  \draw[ret] (14.9,-10.7) -- node[above,font=\tiny] {14: findings} (12.1,-10.7);
+  \selfmsg{12}{-11.3}{15: deduplicate, sort}
+  \draw[ret] (11.9,-12.2) -- node[above,font=\tiny] {16: ScanReport} (9.1,-12.2);
+  \selfmsg{9}{-12.8}{17: delete temporary clone}
+  \draw[ret] (8.9,-13.8) -- node[above,font=\tiny] {18: GitHubScanResult} (3.1,-13.8);
+  \selfmsg{3}{-14.3}{19: write report}
+  \draw[ret] (2.9,-15.1) -- node[above,font=\tiny] {20: summary, report path} (0.1,-15.1);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Sequence diagram: scanning a GitHub repository (UC2)}\label{fig:5}
+\end{figure}
+
+\section{Activity Diagram}
+
+Figure~\ref{fig:6} shows one ThreatLens run with swimlanes for the Developer, ThreatLens and GitHub. A failing scanner is recorded and does not stop the rest; in the final version such a run ends as \emph{incomplete} (exit code 2) rather than clean. Failures before scanning end the run with an error and exit code 2.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.86\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % lanes
+  \draw (0,0.5) rectangle (3.4,-20.4);
+  \draw (3.4,0.5) rectangle (10.6,-20.4);
+  \draw (10.6,0.5) rectangle (15.0,-20.4);
+  \node[font=\footnotesize\bfseries] at (1.7,0.85) {Developer};
+  \node[font=\footnotesize\bfseries] at (7.0,0.85) {ThreatLens (command line)};
+  \node[font=\footnotesize\bfseries] at (12.8,0.85) {GitHub};
+
+  \node[circle,fill=black,inner sep=2.2pt] (st) at (1.7,0) {};
+  \node[act] (D1) at (1.7,-1.2) {Run \code{threatlens.py}};
+  \node[act] (T1) at (6.7,-1.2) {Parse arguments};
+  \node[dec] (d1) at (6.7,-2.7) {\texttt{-{}-github}?};
+  \node[act] (L1) at (5.0,-4.1) {Check that the folder exists};
+  \node[act] (G1) at (8.4,-4.1) {Log in with token};
+  \node[act,text width=2.8cm] (V1) at (12.8,-4.1) {Verify token};
+  \node[act] (G2) at (8.4,-5.5) {Select repository and branch};
+  \node[act,text width=2.8cm] (R1) at (12.8,-5.5) {Return repository and branch info};
+  \node[act] (G3) at (8.4,-6.9) {Shallow-clone the branch};
+  \node[act,text width=2.8cm] (C1) at (12.8,-6.9) {Provide repository snapshot};
+  \node[act] (G4) at (8.4,-8.3) {Remove junk folders};
+  \node[mrg] (m1) at (6.7,-9.5) {};
+  \node[act,text width=3.4cm] (S1) at (6.7,-10.8) {Run Gitleaks, OSV-Scanner and Semgrep};
+  \node[act,text width=3.4cm] (S2) at (6.7,-12.0) {Remove duplicates, sort by severity};
+  \node[act,text width=3.4cm] (S3) at (6.7,-13.2) {Delete temporary clone (GitHub scans only)};
+  \node[dec] (d3) at (6.7,-14.6) {format?};
+  \node[act,text width=1.6cm] (O1) at (4.4,-16.0) {Print JSON};
+  \node[act,text width=1.6cm] (O2) at (6.7,-16.0) {Print text report};
+  \node[act,text width=1.6cm] (O3) at (9.0,-16.0) {Write HTML report};
+  \node[mrg] (m2) at (6.7,-17.3) {};
+  \node[act] (X1) at (6.7,-18.5) {Set exit code (0 or 1)};
+  \node[act] (D2) at (1.7,-18.5) {Read report and fix issues};
+  \node[circle,draw,inner sep=3pt] (en) at (1.7,-19.8) {};
+  \node[circle,fill=black,inner sep=1.6pt] at (en) {};
+
+  \draw[flow] (st) -- (D1);
+  \draw[flow] (D1) -- (T1);
+  \draw[flow] (T1) -- (d1);
+  \draw[flow] (d1.west) -| node[above,font=\tiny,pos=0.2] {[no]} (L1.north);
+  \draw[flow] (d1.east) -| node[above,font=\tiny,pos=0.2] {[yes]} (G1.north);
+  \draw[flow] (G1) -- (V1);
+  \draw[flow] (V1.south) -- ++(0,-0.35) -| (G2.north);
+  \draw[flow] (G2) -- (R1);
+  \draw[flow] (R1.south) -- ++(0,-0.35) -| (G3.north);
+  \draw[flow] (G3) -- (C1);
+  \draw[flow] (C1.south) -- ++(0,-0.35) -| (G4.north);
+  \draw[flow] (L1.south) |- (m1.west);
+  \draw[flow] (G4.south) |- (m1.east);
+  \draw[flow] (m1) -- (S1);
+  \draw[flow] (S1) -- (S2);
+  \draw[flow] (S2) -- (S3);
+  \draw[flow] (S3) -- (d3);
+  \draw[flow] (d3.west) -| node[above,font=\tiny,pos=0.2] {[json]} (O1.north);
+  \draw[flow] (d3.south) -- node[right,font=\tiny] {[text]} (O2.north);
+  \draw[flow] (d3.east) -| node[above,font=\tiny,pos=0.2] {[html]} (O3.north);
+  \draw[flow] (O1.south) |- (m2.west);
+  \draw[flow] (O2.south) -- (m2.north);
+  \draw[flow] (O3.south) |- (m2.east);
+  \draw[flow] (m2) -- (X1);
+  \draw[flow] (X1) -- (D2);
+  \draw[flow] (D2) -- (en);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Activity diagram with swimlanes: one ThreatLens run}\label{fig:6}
+\end{figure}
+
+\section{Component Diagram}
+
+Figure~\ref{fig:7} shows the physical structure of the final system: the components of the pip package, the two clients that sit outside it (the VS Code extension and the PR gate workflow), the external tools and libraries they depend on, and the artifacts they produce.
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  comp/.style={draw,minimum height=1.0cm,font=\scriptsize,align=center,fill=white},
+  ext/.style={draw,minimum height=0.9cm,font=\scriptsize,align=center,fill=gray!15},
+  art/.style={draw,minimum height=0.8cm,font=\scriptsize,align=center,fill=yellow!15}]
+  \newcommand{\cicon}[1]{%
+    \draw[fill=white] ([xshift=-0.15cm,yshift=0.12cm]#1.west) rectangle ++(0.3,0.15);
+    \draw[fill=white] ([xshift=-0.15cm,yshift=-0.27cm]#1.west) rectangle ++(0.3,0.15);}
+
+  % entry points
+  \node[comp,minimum width=4.0cm] (VSX) at (1.8,4.9) {\guillemotleft component\guillemotright\\\textbf{VS Code extension}\\(TypeScript)};
+  \node[comp,minimum width=4.0cm] (CLI) at (7.5,2.6) {\guillemotleft component\guillemotright\\\textbf{cli} (\texttt{threatlens} command)};
+  \node[comp,minimum width=4.0cm] (WF)  at (13.2,4.9) {\guillemotleft component\guillemotright\\\textbf{PR gate workflow}\\(GitHub Actions)};
+  % package internals
+  \node[comp,minimum width=3.6cm] (GH)  at (1.8,0) {\guillemotleft component\guillemotright\\\textbf{github\_integration}};
+  \node[comp,minimum width=3.0cm] (TL)  at (5.6,0) {\guillemotleft component\guillemotright\\\textbf{tools / paths}};
+  \node[comp,minimum width=3.0cm] (ENG) at (9.4,0) {\guillemotleft component\guillemotright\\\textbf{engine}};
+  \node[comp,minimum width=3.6cm] (REP) at (13.2,0) {\guillemotleft component\guillemotright\\\textbf{reporting}};
+  \node[comp,minimum width=3.0cm] (SCN) at (9.4,-2.6) {\guillemotleft component\guillemotright\\\textbf{scanners}};
+  \node[comp,minimum width=3.6cm] (PRC) at (1.95,-2.6) {\guillemotleft component\guillemotright\\\textbf{pr\_commenter} /\\\textbf{webhook\_server}};
+  \cicon{VSX}\cicon{CLI}\cicon{WF}\cicon{GH}\cicon{TL}\cicon{ENG}\cicon{REP}\cicon{SCN}\cicon{PRC}
+
+  % package boundary
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners=2pt,fit=(CLI)(GH)(TL)(ENG)(REP)(SCN)(PRC),inner sep=0.35cm,label={[font=\scriptsize,anchor=south east]north east:\guillemotleft package\guillemotright\ threatlens-scanner (pip)}] {};
+  \end{scope}
+
+  % externals
+  \node[ext,minimum width=2.4cm] (PYG) at (0.6,-5.4) {\guillemotleft library\guillemotright\\PyGithub};
+  \node[ext,minimum width=2.0cm] (GIT) at (4.4,-5.4) {\guillemotleft executable\guillemotright\\git};
+  \node[ext,minimum width=3.2cm] (API) at (2.5,-7.4) {\guillemotleft external system\guillemotright\\GitHub (API, remote)};
+  \node[ext,minimum width=2.3cm] (T1) at (7.6,-5.4) {\guillemotleft executable\guillemotright\\Gitleaks};
+  \node[ext,minimum width=2.3cm] (T2) at (10.1,-5.4) {\guillemotleft executable\guillemotright\\OSV-Scanner};
+  \node[ext,minimum width=2.3cm] (T3) at (12.6,-5.4) {\guillemotleft executable\guillemotright\\Semgrep};
+  \node[ext,minimum width=3.2cm] (REL) at (6.4,-7.4) {\guillemotleft external system\guillemotright\\GitHub Releases};
+  \node[art,minimum width=2.9cm] (HTM) at (13.2,-2.6) {\guillemotleft artifact\guillemotright\\HTML / JSON report};
+
+  \draw[dep] (VSX) -- node[above,sloped,font=\tiny] {runs, reads JSON} (CLI);
+  \draw[dep] (WF) -- node[above,sloped,font=\tiny] {runs CLI, pr\_commenter} (CLI);
+  \draw[dep] (CLI) -- (GH);
+  \draw[dep] (CLI) -- (TL);
+  \draw[dep] (CLI) -- (ENG);
+  \draw[dep] (CLI) -- (REP);
+  \draw[dep] (GH.south east) to[out=-25,in=-155] (ENG.south west);
+  \draw[dep] (REP) -- (ENG);
+  \draw[dep] (ENG) -- node[right,font=\tiny] {Scanner interface} (SCN);
+    \draw[dep] (PRC.north) -- (PRC.north |- GH.south);
+  \draw[dep] (GH.west) to[out=-160,in=110] (PYG.north);
+  \draw[dep] (GH.south east) -- (GIT.north);
+  \draw[dep] (PYG) -- (API);
+  \draw[dep] (GIT) -- (API);
+  \draw[dep] (SCN) -- (T1);
+  \draw[dep] (SCN) -- (T2);
+  \draw[dep] (SCN) -- (T3);
+  \draw[dep] (TL.south) -- node[right,font=\tiny,pos=0.35] {downloads tools} (REL.north);
+  \draw[dep] (REP) -- node[right,font=\tiny] {writes} (HTM);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Component diagram of the final ThreatLens system}\label{fig:7}
+\end{figure}
+
+\section{Deployment Diagram}
+
+ThreatLens runs on the developer's own computer and, for the pull-request gate, on a GitHub Actions runner. No ThreatLens server is needed. The outside connections are to GitHub, the VS Code Marketplace (to install the extension) and the vulnerability database and rule registry that OSV-Scanner and Semgrep use (Figure~\ref{fig:8}).
+
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=0.8\textheight}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  inner/.style={draw,font=\scriptsize,align=left,inner sep=4pt}]
+  \newcommand{\cube}[4]{%
+    \draw (#1,#2) rectangle (#3,#4);
+    \draw (#1,#4) -- ($(#1,#4)+(0.25,0.25)$) -- ($(#3,#4)+(0.25,0.25)$) -- (#3,#4);
+    \draw ($(#3,#4)+(0.25,0.25)$) -- ($(#3,#2)+(0.25,0.25)$) -- (#3,#2);}
+
+  % developer machine
+  \cube{0}{-9.4}{10.6}{0}
+  \node[font=\footnotesize\bfseries,anchor=north west] at (0.2,-0.1) {\guillemotleft device\guillemotright{} Developer's computer (Windows / macOS / Linux)};
+  \node[inner,minimum width=4.6cm,minimum height=2.6cm,anchor=north west] (VS) at (0.4,-0.9) {\textbf{\guillemotleft application\guillemotright}\\\textbf{VS Code}\\[3pt]ThreatLens extension 0.2.0\\(from the Marketplace)\\Problems panel, sidebar};
+  \node[inner,minimum width=5.0cm,minimum height=2.6cm,anchor=north west] (PY) at (5.3,-0.9) {\textbf{\guillemotleft execution environment\guillemotright}\\\textbf{Python 3.10+}\\[3pt]package \texttt{threatlens-scanner}\\(\texttt{threatlens} command)\\PyGithub, python-dotenv, Semgrep};
+  \node[inner,minimum width=4.6cm,minimum height=2.9cm,anchor=north west] (FS) at (0.4,-4.0) {\textbf{\guillemotleft folder\guillemotright{} \texttt{\textasciitilde/.threatlens/}}\\[3pt]bin/ (Gitleaks, OSV-Scanner)\\reports/ (HTML reports)\\tmp\_repos/ (temporary clones,\\ \ always deleted)\\.env (optional GitHub token)};
+  \node[inner,minimum width=5.0cm,minimum height=2.9cm,anchor=north west] (TL) at (5.3,-4.0) {\textbf{\guillemotleft executables\guillemotright}\\[3pt]gitleaks 8.18.4\\osv-scanner 2.7.0\\semgrep\\git};
+  \node[inner,minimum width=9.9cm,anchor=north west] (BR) at (0.4,-7.4) {\textbf{\guillemotleft application\guillemotright{} Web browser} \ (opens the HTML report)};
+  \draw[dashed] (VS.east) -- node[above,font=\tiny]{runs} (PY.west);
+
+  % cloud side
+  \cube{13.2}{-2.6}{17.4}{-0.2}
+  \node[font=\footnotesize,align=center] at (15.3,-1.4) {\guillemotleft cloud\guillemotright\\\textbf{GitHub}\\API, git remote, Releases};
+  \cube{13.2}{-5.6}{17.4}{-3.4}
+  \node[font=\scriptsize,align=center] at (15.3,-4.5) {\guillemotleft execution environment\guillemotright\\\textbf{GitHub Actions runner}\\ubuntu: PR gate job\\pip install . + install-tools};
+  \cube{13.2}{-7.5}{17.4}{-6.3}
+  \node[font=\scriptsize,align=center] at (15.3,-6.9) {\guillemotleft web service\guillemotright\\VS Code Marketplace};
+  \cube{13.2}{-9.4}{17.4}{-8.2}
+  \node[font=\scriptsize,align=center] at (15.3,-8.8) {\guillemotleft web services\guillemotright\\OSV database, Semgrep registry};
+
+  \draw (10.85,-1.4) -- node[above,font=\tiny] {HTTPS} (13.2,-1.4);
+  \draw (15.3,-2.6) -- node[right,font=\tiny] {triggers on PR / push} (15.3,-3.4);
+  \draw (10.85,-6.9) -- node[above,font=\tiny] {HTTPS (install)} (13.2,-6.9);
+  \draw (10.85,-8.8) -- node[above,font=\tiny] {HTTPS} (13.2,-8.8);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Deployment diagram of the final system}\label{fig:8}
+\end{figure}
+
+\chapter{Implementation Highlights}\label{ch:7}
+
+The engine is written in Python and uses the scanners as external programs started with \texttt{subprocess}; the extension is written in TypeScript. Only the most important pieces are shown here.
+
+
+\section{The Scanner Interface}
+
+The engine depends only on this small interface, so any class with a \texttt{scan} method can be registered.
+
+
+\begin{lstlisting}[language=Python,caption={The \texttt{Scanner} protocol (engine/\allowbreak{}security\_\allowbreak{}engine.py)}]
+@runtime_checkable
+class Scanner(Protocol):
+    def scan(self, repo_path: str) -> list[Finding]:
+        """Scan the repository and return a list of Finding objects."""
+        ...
+\end{lstlisting}
+
+\section{Failing Closed}
+
+After integration we found that a scan in which every scanner failed, for example because Semgrep was not installed, ended with exit code 0 and the report said ``No security issues found''. Since the extension and the PR gate trust this result, a broken scan would have looked safe. The exit code now distinguishes the cases, and the same rule is applied in the reports, the JSON \texttt{complete} flag, the extension and the PR gate.
+
+
+\begin{lstlisting}[language=Python,caption={Exit code with fail-closed behaviour (cli.py)}]
+def exit_code_for(report: ScanReport) -> int:
+    serious = report.has_severity(Severity.CRITICAL) or report.has_severity(Severity.HIGH)
+    if serious:
+        return EXIT_ISSUES_FOUND      # 1: real findings win over a scanner failure
+    if report.failed_scanners:
+        return EXIT_ERROR             # 2: 'no issues' cannot be trusted
+    return EXIT_OK                    # 0
+\end{lstlisting}
+
+\section{Two-tier De-duplication}
+
+Tier 1 removes exact duplicates by fingerprint. Tier 2 merges findings on the same file, line and category, so several rules firing on one line become one entry with the highest severity. The fingerprint of an OSV finding includes the manifest file, so the same vulnerable package in two different \texttt{requirements.\allowbreak{}txt} files stays as two findings, because both must be fixed.
+
+
+\begin{lstlisting}[language=Python,caption={De-duplication in two tiers (simplified)}]
+def _deduplicate(self, findings):
+    seen, unique = set(), []
+    for f in findings:                       # Tier 1: exact duplicates
+        if not f.fingerprint or f.fingerprint not in seen:
+            seen.add(f.fingerprint)
+            unique.append(f)
+    return self._consolidate(unique)         # Tier 2: same file + line + category
+\end{lstlisting}
+
+\section{Redacting Secrets}
+
+\begin{lstlisting}[language=Python,caption={Secret redaction (scanners/\allowbreak{}gitleaks\_\allowbreak{}scanner.py)}]
+def _redact(value: str) -> str:
+    # 'ghp_FakeGithubToken123' -> 'ghp_***'
+    if not value or len(value) <= 4:
+        return "[REDACTED]"
+    return value[:4] + "***"
+\end{lstlisting}
+
+\section{Safe Deletion of the Temporary Clone}
+
+\begin{lstlisting}[language=Python,caption={Guaranteed clean-up (github\_\allowbreak{}integration/\allowbreak{}cleanup.py)}]
+@contextmanager
+def temporary_clone(repo, token=None, ref=None):
+    cloned = clone_repo(repo, token=token, ref=ref)
+    try:
+        yield cloned
+    finally:                     # success, error or Ctrl+C
+        remove_tree(cloned.path, allowed_root=get_clone_dir())
+
+# stale-clone sweep: only ThreatLens's own folders, e.g. owner__repo__k3j9x1ab
+_CLONE_NAME = re.compile(r"^[A-Za-z0-9-]+__[A-Za-z0-9._-]+__[a-z0-9_]{8}$")
+\end{lstlisting}
+
+\section{Checksum-verified Scanner Download}
+
+\begin{lstlisting}[language=Python,caption={Verifying downloads before use (tools.py, simplified)}]
+def _download(url: str, expected_sha256: str) -> bytes:
+    data = ...                                   # fetch the official release asset
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != expected_sha256:
+        raise ToolInstallError(f"Checksum mismatch for {url} ...")
+    return data                                  # only now is it extracted and saved
+\end{lstlisting}
+
+\section{Sticky Pull-request Comment}
+
+The comment starts with a hidden marker, \texttt{\textless{}!-{}\allowbreak{}-{}\allowbreak{} threatlens-{}\allowbreak{}security-{}\allowbreak{}report -{}\allowbreak{}-{}\allowbreak{}\textgreater{}}. On every run \texttt{pr\_\allowbreak{}commenter} looks for an existing comment with this marker and edits it; only if there is none does it create a new one. Reviewers therefore see one current summary instead of a new comment for every commit.
+
+
+\section{Command-line Usage}
+
+\begin{lstlisting}[language={},caption={Main commands}]
+threatlens test-repo                          # scan a folder, open the HTML report
+threatlens test-repo --text                   # full report in the terminal
+threatlens test-repo --json                   # JSON (used by the extension and CI)
+threatlens --github owner/repo                # scan a GitHub repo (asks for a branch)
+threatlens --github owner/repo --branch dev --no-open
+threatlens branches owner/repo                # list branches
+threatlens install-tools                      # download Gitleaks + OSV-Scanner
+threatlens doctor                             # show which scanners were found
+threatlens --version
+\end{lstlisting}
+
+\chapter{Testing and Results}\label{ch:8}
+
+\section{Test Strategy}
+
+\begin{itemize}
+  \item \textbf{A controlled test repository.} \texttt{test-{}\allowbreak{}repo/\allowbreak{}} is deliberately insecure and never meant to run. It contains fake credentials (a GitHub token, a Slack webhook URL, AWS-style keys, a password and a database URL), a \texttt{requirements.\allowbreak{}txt} with intentionally old versions (requests 2.18.0, Pillow 9.0.0, Flask 0.12.2) plus two newer packages as a control, and, since Stage 6, \texttt{vulnerable\_\allowbreak{}app.\allowbreak{}py} with a SQL injection and a command injection for Semgrep. Because everything in it is known in advance, the output can be checked by hand.
+  \item \textbf{Automated tests.} A pytest suite tests each part in isolation, without real scanners or network access: subprocess calls, GitHub and downloads are replaced by test doubles.
+  \item \textbf{Continuous integration.} Every push and pull request runs the suite on Windows, macOS and Linux, builds the package and checks its metadata, and runs ThreatLens on its own repository.
+  \item \textbf{Manual end-to-end checks.} Local scans of \texttt{test-{}\allowbreak{}repo}, GitHub scans of real repositories, and the extension installed from the Marketplace.
+\end{itemize}
+
+\section{Automated Test Suite}
+
+The prototype had stage-by-stage demo scripts but no automated tests; a formal pytest suite was listed as future work. The final project has \textbf{52 automated tests, all passing} (Table~\ref{tab:16}).
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.320\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.090\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.590\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Automated test suite (52 tests; a test may cover several cases)}\label{tab:16}\\
+\hline
+\textbf{Test file} & \textbf{Tests} & \textbf{What it checks} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Test file} & \textbf{Tests} & \textbf{What it checks} \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{test\_\allowbreak{}engine.\allowbreak{}py} & 7 & Finding model, severity sorting, failure isolation, exact de-duplication, same-line consolidation, single reference URL \\
+\hline
+\texttt{test\_\allowbreak{}scanners\_\allowbreak{}and\_\allowbreak{}cleanup.\allowbreak{}py} & 6 & Stale-clone sweep deletes only real old clones; Gitleaks crash is not read as clean; leaks exit code; \texttt{-{}\allowbreak{}-{}\allowbreak{}no-{}\allowbreak{}git} for clones; OSV per-file findings \\
+\hline
+\texttt{test\_\allowbreak{}github\_\allowbreak{}integration.\allowbreak{}py} & 3 & Repository name and URL parsing, repository selection rules \\
+\hline
+\texttt{test\_\allowbreak{}pr\_\allowbreak{}integration.\allowbreak{}py} & 20 & PR comment formatting, escaping and size limit; fail-closed quality gate; explicit token; webhook signature policy, 202 reply, fork pull requests, error comment \\
+\hline
+\texttt{test\_\allowbreak{}packaging.\allowbreak{}py} & 15 & Home-folder override, tool lookup order, checksum mismatch handling, platform detection, \texttt{doctor} output \\
+\end{longtable}
+}
+
+\section{Result on the Test Repository}
+
+At the prototype stage, scanning \texttt{test-{}\allowbreak{}repo} produced 36 findings (Table~\ref{tab:17}). Since then, OSV findings are reported per manifest file, same-line findings are consolidated, and \texttt{vulnerable\_\allowbreak{}app.\allowbreak{}py} adds Semgrep findings for SQL injection and command injection, so a scan of the current \texttt{test-{}\allowbreak{}repo} gives somewhat different counts; the vulnerable packages and the two leaked secrets are found in the same way.
+
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.320\linewidth-2\tabcolsep-1.200\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep-1.200\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep-1.200\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep-1.200\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep-1.200\arrayrulewidth\relax}|}
+\caption{Findings by tool and severity on \texttt{test-{}\allowbreak{}repo} (prototype-stage measurement)}\label{tab:17}\\
+\hline
+\textbf{Tool} & \textbf{CRITICAL} & \textbf{HIGH} & \textbf{MEDIUM} & \textbf{Total} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Tool} & \textbf{CRITICAL} & \textbf{HIGH} & \textbf{MEDIUM} & \textbf{Total} \\
+\hline
+\endhead
+\hline
+\endfoot
+Gitleaks (secrets) & 0 & 2 & 0 & 2 \\
+\hline
+Semgrep (code patterns) & 0 & 1 & 0 & 1 \\
+\hline
+OSV-Scanner (dependencies) & 3 & 18 & 12 & 33 \\
+\hline
+\textbf{Total} & \textbf{3} & \textbf{21} & \textbf{12} & \textbf{36} \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.450\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.150\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.400\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Vulnerable dependencies found by OSV-Scanner (prototype-stage measurement)}\label{tab:18}\\
+\hline
+\textbf{Package (version in test-repo)} & \textbf{Findings} & \textbf{Severities} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Package (version in test-repo)} & \textbf{Findings} & \textbf{Severities} \\
+\hline
+\endhead
+\hline
+\endfoot
+Pillow 9.0.0 & 23 & 3 CRITICAL, 14 HIGH, 6 MEDIUM \\
+\hline
+Requests 2.18.0 & 5 & 1 HIGH, 4 MEDIUM \\
+\hline
+Flask 0.12.2 & 4 & 3 HIGH, 1 MEDIUM \\
+\hline
+python-dotenv 1.0.0 & 1 & 1 MEDIUM \\
+\end{longtable}
+}
+
+The secret findings were a GitHub personal access token (\texttt{app.\allowbreak{}py}) and a Slack webhook URL (\texttt{config.\allowbreak{}py}), both HIGH, with the value redacted in every report.
+
+
+\section{A Sample Finding}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.780\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Sample finding as shown in the report}\label{tab:19}\\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Heading} & CRITICAL -- Dependency Vulnerability, \texttt{requirements.\allowbreak{}txt}, OSV-Scanner, rule CVE-2023-50447 \\
+\hline
+\textbf{What is wrong} & Package \texttt{pillow} version 9.0.0 has a known vulnerability (CVE-2023-50447): arbitrary code execution in Pillow. \\
+\hline
+\textbf{Why it matters} & The vulnerability affects a dependency the project imports (CVSS 9.3). An attacker exploiting it could compromise any application that uses this package. \\
+\hline
+\textbf{How to fix} & (1) Upgrade \texttt{pillow} to the latest patched version. (2) Run \texttt{pip install -{}\allowbreak{}-{}\allowbreak{}upgrade pillow}. (3) Update \texttt{requirements.\allowbreak{}txt} or the lock file. (4) Re-run ThreatLens to confirm the vulnerability is gone. \\
+\hline
+\textbf{Reference} & \texttt{https:/\allowbreak{}/\allowbreak{}osv.\allowbreak{}dev/\allowbreak{}vulnerability/\allowbreak{}PYSEC-{}\allowbreak{}2026-{}\allowbreak{}457} \\
+\end{longtable}
+}
+
+\section{Checking Stages 5 and 6}
+
+\begin{itemize}
+  \item \textbf{Fail-closed behaviour:} with two scanners missing, a scan of a clean folder now ends with exit code 2 and \texttt{complete: false}, where it previously ended with 0.
+  \item \textbf{Gitleaks errors:} checked against the real Gitleaks 8.18.4 binary that leaks give exit code 3 and a failed run gives exit code 1, which the wrapper reports as an error.
+  \item \textbf{PR gate:} a crashed scan or failed scanner makes the gate fail; a comment with 3,000 findings stays under GitHub's size limit; a message containing \texttt{\textbar{}} no longer breaks the table.
+  \item \textbf{Webhook:} unsigned and wrongly signed requests are rejected with 401; a pull-request event returns 202; for a fork the fork's branch is scanned and the comment goes to the original pull request.
+  \item \textbf{Packaging:} the package builds on all three operating systems, \texttt{twine check} passes, and a tampered download is rejected by the checksum test.
+  \item \textbf{Extension:} the extension finds the CLI in a virtual environment, on \texttt{PATH} or in pip/\allowbreak{}pipx folders, reports a missing or outdated CLI with the install command, and shows \emph{Incomplete} when a scanner is missing.
+\end{itemize}
+
+\chapter{Release and Deployment}\label{ch:9}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.520\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.240\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Release status of the ThreatLens deliverables}\label{tab:20}\\
+\hline
+\textbf{Deliverable} & \textbf{Where} & \textbf{Status} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Deliverable} & \textbf{Where} & \textbf{Status} \\
+\hline
+\endhead
+\hline
+\endfoot
+VS Code extension 0.2.0 & Visual Studio Marketplace, publisher \texttt{QuantumWizardz}, extension id \texttt{QuantumWizardz.\allowbreak{}threatlens-{}\allowbreak{}vscode} & \textbf{Live} \\
+\hline
+Command-line tool & \texttt{pip install git+https:/\allowbreak{}/\allowbreak{}github.\allowbreak{}com/\allowbreak{}QuantumWizardz/\allowbreak{}UCS503P\_\allowbreak{}202627\_\allowbreak{}ThreatLens.\allowbreak{}git@cli-{}\allowbreak{}v0.\allowbreak{}1.\allowbreak{}0} & \textbf{Available} from the tagged GitHub release \\
+\hline
+PyPI package \texttt{threatlens-{}\allowbreak{}scanner} & \texttt{publish.\allowbreak{}yml} with PyPI Trusted Publishing, triggered by a GitHub Release & Workflow ready; first upload pending \\
+\hline
+Pull-request quality gate & \texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}threatlens.\allowbreak{}yml} in the repository & \textbf{Active} on every pull request and push to \texttt{master} \\
+\hline
+Documentation site & GitHub Pages, built with MkDocs on every push to \texttt{master} & \textbf{Live} \\
+\hline
+Source code & github.com/\allowbreak{}QuantumWizardz/\allowbreak{}UCS503P\_\allowbreak{}202627\_\allowbreak{}ThreatLens & Public, MIT licence \\
+\end{longtable}
+}
+
+A user who has never seen our repository can now install the extension from the Marketplace, install the CLI with one \texttt{pip} command, run \emph{ThreatLens: Install Scanners} and scan a project. Developers who prefer the terminal use the same CLI directly, and repositories that copy the workflow file get the pull-request gate. Every path shares the same engine, the same finding format and the same JSON contract.
+
+
+\chapter{Challenges and Solutions}\label{ch:10}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.440\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.560\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Problems met during the project and how they were solved}\label{tab:21}\\
+\hline
+\textbf{Challenge} & \textbf{Solution} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Challenge} & \textbf{Solution} \\
+\hline
+\endhead
+\hline
+\endfoot
+The three tools return different formats and severity scales & One common \texttt{Finding} class; each wrapper translates its own output into it. \\
+\hline
+Scanners exit with code 1 when they \emph{find} something; Gitleaks also uses 1 for crashes & Wrappers accept ``found'' exit codes; Gitleaks runs with \texttt{-{}\allowbreak{}-{}\allowbreak{}exit-{}\allowbreak{}code 3}, so 1 always means a real error. \\
+\hline
+Gitleaks prints the real secret in its output & Redaction inside the wrapper, before a \texttt{Finding} is created. \\
+\hline
+A partial scan was reported as clean (exit code 0, ``no issues'') & Fail closed everywhere: exit code 2, \emph{incomplete} in the reports, the JSON \texttt{complete} flag, the extension status bar and the PR gate. \\
+\hline
+Several rules report the same line, causing alert fatigue & Tier 2 consolidation into one entry with the highest severity and one reference link. \\
+\hline
+The same vulnerable package in two manifest files collapsed into one finding & The OSV fingerprint includes the manifest file. \\
+\hline
+Scanners give paths in different styles & All paths become repository-relative with forward slashes, ready for GitHub and the editor. \\
+\hline
+Clones can contain virtual environments and \texttt{node\_\allowbreak{}modules} & Junk folders are deleted from the copy, and clones are scanned as files with \texttt{-{}\allowbreak{}-{}\allowbreak{}no-{}\allowbreak{}git} so the deletion really applies. \\
+\hline
+Leaving clones on disk is a security risk; the stale-clone sweep was too broad & \texttt{temporary\_\allowbreak{}clone} always deletes; the sweep only touches folders with ThreatLens's exact naming pattern. \\
+\hline
+Putting the token in a clone URL could leak it & The token is sent in an HTTP header through environment variables and masked in errors. \\
+\hline
+The extension could not reliably find \texttt{threatlens.\allowbreak{}py} in different workspace layouts & Stage 6 packaging: the extension runs the installed \texttt{threatlens} command instead of searching for source files. \\
+\hline
+GitHub waits only \textasciitilde{}10 s for a webhook reply; pull requests from forks point to another repository & Reply 202 at once and scan in the background; clone the fork's repository and comment on the original pull request. \\
+\hline
+A long PR comment can exceed GitHub's limit, and \texttt{\textbar{}} in messages broke the Markdown table & At most 50 rows plus ``\ldots{}and N more'', a hard size cap, and escaping of every cell. \\
+\hline
+Code that runs on newer Python versions can fail on Python 3.10/3.11 (for example, quotes reused inside f-strings) & The CI test job runs on Python 3.11, the oldest version in regular use, so such syntax is caught before release; f-strings are kept in the 3.11-compatible form. \\
+\hline
+Packaged code can no longer write next to itself & One per-user home folder, \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}}, for reports, clones, binaries and settings. \\
+\hline
+Downloaded scanner binaries are executed, so a tampered file would be dangerous & Pinned versions with SHA-256 hashes written in the code; mismatches are rejected. \\
+\hline
+Merging three feature branches before evaluation & A trial merge to check for conflicts, a backup branch, and a review of the merged code before pushing. \\
+\end{longtable}
+}
+
+\chapter{Progress against the Proposal}\label{ch:11}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.550\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.450\linewidth-2\tabcolsep-1.500\arrayrulewidth\relax}|}
+\caption{Goals from the proposal and their final status}\label{tab:22}\\
+\hline
+\textbf{Goal from the proposal / prototype plan} & \textbf{Final status} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Goal from the proposal / prototype plan} & \textbf{Final status} \\
+\hline
+\endhead
+\hline
+\endfoot
+Connect to a GitHub repository & Done (token login or VS Code sign-in, repository and branch selection, shallow clone) \\
+\hline
+Catch leaked secrets, vulnerable libraries and unsafe code patterns & Done (Gitleaks, OSV-Scanner, Semgrep) \\
+\hline
+Common finding format shared by all engines & Done (\texttt{Finding}, \texttt{Severity}, \texttt{SecurityEngine}) \\
+\hline
+Remove duplicates and rank by severity & Done (two-tier de-duplication) \\
+\hline
+Plain-language explanation and fix for each finding & Done (HTML, JSON, text, PR comment, extension quick fixes) \\
+\hline
+Do not expose the secret itself & Done (redaction) \\
+\hline
+Scan automatically when a pull request is raised or code is pushed & Done (GitHub Actions workflow; optional webhook server) \\
+\hline
+Post the result as a comment on the pull request & Done (single sticky comment) \\
+\hline
+Security score & Replaced by a severity-threshold quality gate; numeric score not built \\
+\hline
+VS Code extension (Module 2) & Done and published on the Marketplace (v0.2.0) \\
+\hline
+Automated test suite & Done (52 tests, CI on Windows, macOS and Linux) \\
+\hline
+Ready-made prompt to give an AI assistant to fix each problem & Not built (future work) \\
+\hline
+Modules 3 and 4 & Not built (future work) \\
+\end{longtable}
+}
+
+\chapter{Limitations and Future Work}\label{ch:12}
+
+\section{Current Limitations}
+
+\begin{itemize}
+  \item \textbf{Network access:} OSV-Scanner needs the OSV database and Semgrep's \texttt{auto} ruleset needs the Semgrep registry; on networks that block them, those scanners fail and the scan is marked incomplete.
+  \item \textbf{Shallow clones:} GitHub scans look at the latest snapshot only, so a secret that exists only in older commits is not found in remote scans (local scans of a full repository do check its history).
+  \item \textbf{Sequential scanners:} the three scanners run one after another; running them in parallel would make large scans faster.
+  \item \textbf{Webhook hosting:} the webhook server works but is not deployed as a public service; the GitHub Actions gate is the supported way to scan pull requests.
+  \item \textbf{PyPI:} until the first release is published, the CLI is installed from the GitHub tag.
+\end{itemize}
+
+\section{Future Work}
+
+\begin{itemize}
+  \item \textbf{Prompt to fix:} add to every finding a ready-made prompt with the file, line, problem and safe fix, to give to an AI assistant, closing the loop between AI-written code and its repair.
+  \item \textbf{Security score:} a single number per scan, to show trends over time alongside the threshold gate.
+  \item \textbf{Publish to PyPI} and release the CLI as \texttt{pip install threatlens-{}\allowbreak{}scanner}.
+  \item \textbf{Hosted GitHub App:} run the webhook server as an installable GitHub App with a job queue, so repositories need no workflow file.
+  \item \textbf{Modules 3 and 4:} prompt hardening before code is generated, and a scheduled deep scan with repository clean-up suggestions.
+\end{itemize}
+
+\chapter{Team Contribution}\label{ch:13}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.180\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.140\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.680\linewidth-2\tabcolsep-1.333\arrayrulewidth\relax}|}
+\caption{Contribution of each team member}\label{tab:23}\\
+\hline
+\textbf{Member} & \textbf{Roll no.} & \textbf{Main contribution} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Member} & \textbf{Roll no.} & \textbf{Main contribution} \\
+\hline
+\endhead
+\hline
+\endfoot
+Vidhi Saxena & 1024030700 & Tool setup and verification; scanner wrappers; \texttt{SecurityEngine} and the combined scanning flow (Stages 1--2); VS Code GitHub sign-in for remote scans; testing of the PR comment flow and webhook payloads; prototype report \\
+\hline
+Rajat Verma & 1024030696 & Severity classification, plain-language explanations and reporting (Stage 3); VS Code extension (Module 2); GitHub Actions PR gate, sticky PR comment and webhook server (Stage 5); packaging, scanner installer, CI matrix and Marketplace preparation (Stage 6) \\
+\hline
+Yashti Mittal & 1024030701 & GitHub integration: login, repository and branch selection, secure cloning, clean-up and the GitHub scan pipeline (Stage 4); merging all stages into \texttt{master}; full code review and fixes (fail-closed scans, webhook security and fork handling, PR comment limits, safer clean-up, reliable Gitleaks errors, per-file OSV findings); project documentation \\
+\end{longtable}
+}
+
+All three members took part in choosing the idea, planning the stages, writing the proposal and the reports, and testing the system.
+
+
+\chapter{Conclusion}\label{ch:14}
+
+ThreatLens set out to make security checks for AI-written code simple enough that developers actually run them. The final system does this in three places with one engine. A single command runs three different security tools, converts their outputs into one format, removes duplicates, ranks the findings and explains each one in plain language without ever showing the secret. The same engine scans a local folder, a GitHub repository in a temporary clone, the workspace open in VS Code, and every pull request through a quality gate that posts one clear comment and blocks risky merges.
+
+
+Two lessons shaped the final weeks. First, a security tool must be honest about what it did not check: reporting a partial scan as clean is worse than reporting nothing, so ThreatLens now fails closed everywhere. Second, a project is not finished while it only works on the team's own laptops: packaging, a verified scanner installer and the Marketplace release turned the prototype into a tool other developers can install and use today. The shared engine, finding format and JSON contract leave room for the remaining ideas, such as the prompt to fix and the scheduled deep scan, to be added without redesigning what exists.
+
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+\titleformat{\chapter}[display]{\raggedleft\bfseries\large}{Appendix \thechapter}{0.3em}{\huge}[\vspace{0.1em}\hrule]
+\chapter{JSON Report Format}\label{app:A}
+
+The \texttt{-{}\allowbreak{}-{}\allowbreak{}json} option prints one JSON object. Its structure (schema version 1) is the contract used by the VS Code extension and the pull-request gate.
+
+
+\begin{lstlisting}[language={},caption={Structure of the JSON report}]
+{
+  "schema_version": 1,
+  "status": "ok",
+  "scanned_path": "...",
+  "repository": "owner/repo",          // GitHub scans: repository, branch, commit
+  "summary": { "CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0 },
+  "total": 0,
+  "scanners": [ { "name": "Gitleaks", "ok": true, "error": null } ],
+  "complete": true,                     // false when any scanner failed
+  "findings": [ { "tool": "...", "rule": "...", "severity": "...", "file": "...",
+                  "line": 0, "message": "...", "risk": "...", "fix": "...",
+                  "reference": "..." } ]
+}
+// If the scan cannot run:
+{ "schema_version": 1, "status": "error", "error_type": "...", "message": "..." }
+\end{lstlisting}
+
+\chapter{Installation and Setup}\label{app:B}
+
+\begin{enumerate}
+  \item Install Python 3.10 or newer and \texttt{git}.
+  \item Install the CLI: \texttt{pip install git+https:/\allowbreak{}/\allowbreak{}github.\allowbreak{}com/\allowbreak{}QuantumWizardz/\allowbreak{}UCS503P\_\allowbreak{}202627\_\allowbreak{}ThreatLens.\allowbreak{}git@cli-{}\allowbreak{}v0.\allowbreak{}1.\allowbreak{}0} (once published: \texttt{pip install threatlens-{}\allowbreak{}scanner}). A virtual environment or \texttt{pipx} is recommended.
+  \item Install the scanners: \texttt{threatlens install-{}\allowbreak{}tools} (Semgrep comes with the package). Check them with \texttt{threatlens doctor}.
+  \item For GitHub scans, create a fine-grained personal access token with read access to repository contents and add \texttt{GITHUB\_\allowbreak{}TOKEN=.\allowbreak{}.\allowbreak{}.\allowbreak{}} to \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}threatlens/\allowbreak{}.\allowbreak{}env}.
+  \item For the editor, install \textbf{ThreatLens} by QuantumWizardz from the VS Code Marketplace and run \emph{ThreatLens: Check Setup}.
+  \item For pull-request scanning, add \texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}threatlens.\allowbreak{}yml} to the repository and allow the workflow to write pull-request comments.
+\end{enumerate}
+
+\nocite{*}
+
+\end{document}
